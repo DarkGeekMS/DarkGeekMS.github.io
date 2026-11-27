@@ -122,26 +122,44 @@
   const navLinks = Array.from(document.querySelectorAll(".proj-section-nav a"));
   const sections = navLinks.map((link) => document.querySelector(link.getAttribute("href"))).filter(Boolean);
   const visible = new Map();
+  // At the very bottom the last section may never reach the detection band, so it wins there.
+  const atBottom = () =>
+    window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+  const update = () => {
+    const current = atBottom() ? sections[sections.length - 1] : sections.find((section) => visible.get(section.id));
+    navLinks.forEach((link) => {
+      const active = current && link.getAttribute("href") === `#${current.id}`;
+      link.classList.toggle("is-active", Boolean(active));
+      if (active) {
+        link.setAttribute("aria-current", "true");
+        // On narrow screens the bar scrolls sideways: keep the active link in view.
+        const bar = link.parentElement;
+        const left = link.offsetLeft - (bar.clientWidth - link.offsetWidth) / 2;
+        // Instant: a smooth scroll here gets cancelled when the page itself is smooth-scrolling.
+        bar.scrollLeft = Math.max(0, left);
+      } else link.removeAttribute("aria-current");
+    });
+  };
   const sectionObserver = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => visible.set(entry.target.id, entry.isIntersecting));
-      const current = sections.find((section) => visible.get(section.id));
-      navLinks.forEach((link) => {
-        const active = current && link.getAttribute("href") === `#${current.id}`;
-        link.classList.toggle("is-active", Boolean(active));
-        if (active) {
-          link.setAttribute("aria-current", "true");
-          // On narrow screens the bar scrolls sideways: keep the active link in view.
-          const bar = link.parentElement;
-          const left = link.offsetLeft - (bar.clientWidth - link.offsetWidth) / 2;
-          // Instant: a smooth scroll here gets cancelled when the page itself is smooth-scrolling.
-          bar.scrollLeft = Math.max(0, left);
-        } else link.removeAttribute("aria-current");
-      });
+      update();
     },
     { rootMargin: "-30% 0px -60% 0px" }
   );
   sections.forEach((section) => sectionObserver.observe(section));
+  let wasAtBottom = false;
+  window.addEventListener(
+    "scroll",
+    () => {
+      const bottom = atBottom();
+      if (bottom !== wasAtBottom && sections.length) {
+        wasAtBottom = bottom;
+        update();
+      }
+    },
+    { passive: true }
+  );
 
   // Animated figures play once when scrolled into view, then offer a replay button.
   document.querySelectorAll("video[data-play-on-view]").forEach((video) => {
@@ -198,5 +216,53 @@
       },
       { threshold: 0.25 }
     ).observe(video);
+  });
+
+  // Sound toggle for a muted autoplay video: [data-sound-for="<video id>"]. Stays in sync with the native controls.
+  document.querySelectorAll("[data-sound-for]").forEach((button) => {
+    const video = document.getElementById(button.dataset.soundFor);
+    if (!video) return;
+    const icon = button.querySelector("i");
+    const label = button.querySelector("span");
+    const sync = () => {
+      const on = !video.muted && video.volume > 0;
+      button.classList.toggle("is-on", on);
+      button.setAttribute("aria-pressed", String(on));
+      if (icon) icon.className = on ? "fas fa-volume-up" : "fas fa-volume-mute";
+      if (label) label.textContent = on ? "Sound on" : "Turn on sound";
+    };
+    button.addEventListener("click", () => {
+      video.muted = !video.muted;
+      if (!video.muted && video.volume === 0) video.volume = 1;
+      video.play().catch(() => {});
+      sync();
+    });
+    video.addEventListener("volumechange", sync);
+    sync();
+  });
+
+  // Video chapters: buttons with data-seek="seconds" inside [data-chapters-for="<video id>"].
+  // Clicking jumps the video to that chapter; the current chapter stays highlighted while it plays.
+  document.querySelectorAll("[data-chapters-for]").forEach((list) => {
+    const video = document.getElementById(list.dataset.chaptersFor);
+    if (!video) return;
+    const buttons = Array.from(list.querySelectorAll("button[data-seek]"));
+    const starts = buttons.map((button) => parseFloat(button.dataset.seek));
+    buttons.forEach((button, i) => {
+      button.addEventListener("click", () => {
+        video.currentTime = starts[i];
+        video.play().catch(() => {});
+      });
+    });
+    const mark = () => {
+      let current = -1;
+      starts.forEach((start, i) => {
+        if (video.currentTime >= start - 0.25) current = i;
+      });
+      buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === current)));
+    };
+    video.addEventListener("timeupdate", mark);
+    video.addEventListener("seeked", mark);
+    mark();
   });
 })();
