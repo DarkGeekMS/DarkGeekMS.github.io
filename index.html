@@ -6,6 +6,13 @@
     <meta name="description" content="Personal website for Mohamed Shawky Sabae, PhD researcher in computer graphics and vision." />
     <meta name="author" content="Mohamed Shawky Sabae" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="canonical" href="https://darkgeekms.github.io/" />
+    <meta property="og:type" content="profile" />
+    <meta property="og:title" content="Mohamed Shawky Sabae" />
+    <meta property="og:description" content="PhD researcher in computer graphics and vision at the University of T&uuml;bingen, working on inverse rendering and 3D/4D scene reconstruction." />
+    <meta property="og:url" content="https://darkgeekms.github.io/" />
+    <meta property="og:image" content="https://darkgeekms.github.io/assets/images/profile.jpg" />
+    <meta name="twitter:card" content="summary" />
 
     <link
       rel="stylesheet"
@@ -17,8 +24,7 @@
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.14.0/css/all.min.css"
     />
-    <link rel="stylesheet" href="assets/css/minimalist.css?v=20260615-final-text" />
-    <link rel="stylesheet" href="assets/css/academic.css?v=20260927" />
+    <link rel="stylesheet" href="assets/css/site.css?v=20261127" />
     <link rel="icon" type="image/svg+xml" href="assets/images/icon.svg" />
   </head>
   <body>
@@ -27,7 +33,9 @@
         <div class="hero-grid">
           <div class="portrait-wrap">
             <img
-              src="assets/images/profile.png"
+              src="assets/images/profile.jpg?v=2"
+              width="1368"
+              height="1368"
               class="user-image"
               alt="Mohamed Shawky Sabae"
             />
@@ -85,7 +93,7 @@
 
         <div class="tab-content">
           <section class="tab-pane fade show active" id="publications" role="tabpanel" aria-labelledby="publications-tab">
-            <div class="section-intro">
+            <div class="section-intro sr-only">
               <div>
                 <h2>Publications</h2>
                 </div>
@@ -94,31 +102,30 @@
             <div class="publication-list">
               <article class="publication-item">
                 <figure class="pub-thumb">
-                  <img src="assets/images/projects/aegir/paper/aegir-teaser.png" alt="AEGIR preview" />
+                  <img src="assets/images/thumbs/aegir.jpg?v=6" width="600" height="400" loading="lazy" alt="AEGIR preview" />
                 </figure>
                 <div>
                   <h3 class="pub-title">AEGIR: Modeling Area Emitters for Indoor Inverse Rendering Using Gaussian Splatting</h3>
                   <p class="pub-meta">
                     <span><strong class="author-self">Mohamed Shawky Sabae</strong>, <a class="author-link" href="https://graphics.cs.uni-tuebingen.de/team/person?name=Philipp%20Langsteiner" target="_blank" rel="noopener">Philipp Langsteiner</a>, <a class="author-link" href="https://graphics.cs.uni-tuebingen.de/team/person?name=Jan-Niklas%20Dihlmann" target="_blank" rel="noopener">Jan-Niklas Dihlmann</a>, <a class="author-link" href="https://graphics.cs.uni-tuebingen.de/team/person?name=Hendrik%20Lensch" target="_blank" rel="noopener">Hendrik Lensch</a></span>
-                    <span>arXiv Preprint, 2026.</span>
+                    <span>arXiv Preprint, 2026</span>
                   </p>
                 </div>
                 <div class="action-row">
                   <a href="projects/aegir/" class="btn-custom"><i class="fas fa-external-link-alt" aria-hidden="true"></i> Page</a>
                   <a href="https://arxiv.org/abs/2606.28635" target="_blank" rel="noopener" class="btn-custom"><i class="far fa-file-pdf" aria-hidden="true"></i> Paper</a>
-                  <span class="btn-custom is-disabled"><i class="fas fa-code" aria-hidden="true"></i> Code</span>
                 </div>
               </article>
 
               <article class="publication-item">
                 <figure class="pub-thumb">
-                  <img src="assets/images/projects/nopose-neus/pipelines/ba-neus-architecture.png" alt="BA-NeuS preview" />
+                  <img src="assets/images/thumbs/ba-neus.jpg?v=6" width="600" height="400" loading="lazy" alt="BA-NeuS preview" />
                 </figure>
                 <div>
                   <h3 class="pub-title">BA-NeuS: Joint Optimization of Neural Implicit Camera and Geometry Representations for Multiview 3D Reconstruction</h3>
                   <p class="pub-meta">
-                    <span><strong class="author-self">Mohamed Shawky Sabae</strong>, <a class="author-link" href="https://scholar.google.com/citations?user=i1qvgx4AAAAJ&hl=en" target="_blank" rel="noopener">Hoda Anis Baraka</a>, <a class="author-link" href="https://scholar.google.com/citations?user=38yr_I8AAAAJ&hl=en" target="_blank" rel="noopener">Mayada Mansour Hadhoud</a>.</span>
-                    <span>Springer Nature Virtual Reality Journal, 2026.</span>
+                    <span><strong class="author-self">Mohamed Shawky Sabae</strong>, <a class="author-link" href="https://scholar.google.com/citations?user=i1qvgx4AAAAJ&hl=en" target="_blank" rel="noopener">Hoda Anis Baraka</a>, <a class="author-link" href="https://scholar.google.com/citations?user=38yr_I8AAAAJ&hl=en" target="_blank" rel="noopener">Mayada Mansour Hadhoud</a></span>
+                    <span>Springer Nature Virtual Reality Journal, 2026</span>
                   </p>
                 </div>
                 <div class="action-row">
@@ -130,13 +137,13 @@
 
               <article class="publication-item">
                 <figure class="pub-thumb">
-                  <img src="assets/images/projects/nopose-neus/architecture.png" alt="NoPose-NeuS preview" />
+                  <img src="assets/images/thumbs/nopose-neus.jpg?v=8" width="600" height="400" loading="lazy" alt="NoPose-NeuS preview" />
                 </figure>
                 <div>
-                  <h3 class="pub-title">NoPose-NeuS: Jointly Optimizing Camera Poses with Neural Implicit Surfaces</h3>
+                  <h3 class="pub-title">NoPose-NeuS: Jointly Optimizing Camera Poses with Neural Implicit Surfaces for Multi-view Reconstruction</h3>
                   <p class="pub-meta">
-                    <span><strong class="author-self">Mohamed Shawky Sabae</strong>, <a class="author-link" href="https://scholar.google.com/citations?user=i1qvgx4AAAAJ&hl=en" target="_blank" rel="noopener">Hoda Anis Baraka</a>, <a class="author-link" href="https://scholar.google.com/citations?user=38yr_I8AAAAJ&hl=en" target="_blank" rel="noopener">Mayada Mansour Hadhoud</a>.</span>
-                    <span>NeurIPS UniReps Workshop, 2023.</span>
+                    <span><strong class="author-self">Mohamed Shawky Sabae</strong>, <a class="author-link" href="https://scholar.google.com/citations?user=i1qvgx4AAAAJ&hl=en" target="_blank" rel="noopener">Hoda Anis Baraka</a>, <a class="author-link" href="https://scholar.google.com/citations?user=38yr_I8AAAAJ&hl=en" target="_blank" rel="noopener">Mayada Mansour Hadhoud</a></span>
+                    <span>NeurIPS UniReps Workshop, 2023</span>
                   </p>
                 </div>
                 <div class="action-row">
@@ -148,17 +155,16 @@
 
               <article class="publication-item">
                 <figure class="pub-thumb">
-                  <img src="assets/images/projects/stylet2f/stylet2f.png" alt="StyleT2F preview" />
+                  <img src="assets/images/thumbs/stylet2f.jpg" width="600" height="400" loading="lazy" alt="StyleT2F preview" />
                 </figure>
                 <div>
                   <h3 class="pub-title">StyleT2F: Generating Human Faces from Textual Description Using StyleGAN2</h3>
                   <p class="pub-meta">
-                    <span><strong class="author-self">Mohamed Shawky Sabae</strong>, Mohamed Ahmed Dardir, Remonda Talaat Eskarous, <a class="author-link" href="https://scholar.google.com/citations?user=RAqxMMwAAAAJ&hl=en" target="_blank" rel="noopener">Mohamed Ramzy Ebbed</a>.</span>
-                    <span>arXiv Preprint, 2022.</span>
+                    <span><strong class="author-self">Mohamed Shawky Sabae</strong>, Mohamed Ahmed Dardir, Remonda Talaat Eskarous, <a class="author-link" href="https://scholar.google.com/citations?user=RAqxMMwAAAAJ&hl=en" target="_blank" rel="noopener">Mohamed Ramzy Ebbed</a></span>
+                    <span>arXiv Preprint, 2022</span>
                   </p>
                 </div>
                 <div class="action-row">
-                  <span class="btn-custom is-disabled"><i class="fas fa-external-link-alt" aria-hidden="true"></i> Page</span>
                   <a href="https://arxiv.org/abs/2204.07924" target="_blank" rel="noopener" class="btn-custom"><i class="far fa-file-pdf" aria-hidden="true"></i> Paper</a>
                   <a href="https://github.com/DarkGeekMS/Retratista" target="_blank" rel="noopener" class="btn-custom"><i class="fas fa-code" aria-hidden="true"></i> Code</a>
                 </div>
@@ -166,26 +172,24 @@
 
               <article class="publication-item">
                 <figure class="pub-thumb">
-                  <img src="assets/images/projects/nsm/nsm.png" alt="Neural Sensor Models preview" />
+                  <img src="assets/images/thumbs/nsm.jpg" width="600" height="400" loading="lazy" alt="Neural Sensor Models preview" />
                 </figure>
                 <div>
                   <h3 class="pub-title">Unsupervised Neural Sensor Models for Synthetic LiDAR Data Augmentation</h3>
                   <p class="pub-meta">
-                    <span><a class="author-link" href="https://scholar.google.com/citations?user=hiEbSZYAAAAJ&hl=en" target="_blank" rel="noopener">Ahmad El Sallab</a>, <a class="author-link" href="https://scholar.google.com/citations?user=SODWkygAAAAJ&hl=en" target="_blank" rel="noopener">Ibrahim Sobh</a>, <a class="author-link" href="https://scholar.google.com/citations?user=Wdv4WLYAAAAJ&hl=en" target="_blank" rel="noopener">Mohamed Zahran</a>, <strong class="author-self">Mohamed Shawky</strong>.</span>
-                    <span>NeurIPS ML4AD Workshop, 2019.</span>
+                    <span><a class="author-link" href="https://scholar.google.com/citations?user=hiEbSZYAAAAJ&hl=en" target="_blank" rel="noopener">Ahmad El Sallab</a>, <a class="author-link" href="https://scholar.google.com/citations?user=SODWkygAAAAJ&hl=en" target="_blank" rel="noopener">Ibrahim Sobh</a>, <a class="author-link" href="https://scholar.google.com/citations?user=Wdv4WLYAAAAJ&hl=en" target="_blank" rel="noopener">Mohamed Zahran</a>, <strong class="author-self">Mohamed Shawky</strong></span>
+                    <span>NeurIPS ML4AD Workshop, 2019</span>
                   </p>
                 </div>
                 <div class="action-row">
-                  <span class="btn-custom is-disabled"><i class="fas fa-external-link-alt" aria-hidden="true"></i> Page</span>
                   <a href="https://arxiv.org/abs/1911.10575" target="_blank" rel="noopener" class="btn-custom"><i class="far fa-file-pdf" aria-hidden="true"></i> Paper</a>
-                  <span class="btn-custom is-disabled"><i class="fas fa-code" aria-hidden="true"></i> Code</span>
                 </div>
               </article>
             </div>
           </section>
 
           <section class="tab-pane fade" id="experience" role="tabpanel" aria-labelledby="experience-tab">
-            <div class="section-intro">
+            <div class="section-intro sr-only">
               <div>
                 <h2>Experience</h2>
               </div>
@@ -265,7 +269,7 @@
           </section>
 
           <section class="tab-pane fade" id="education" role="tabpanel" aria-labelledby="education-tab">
-            <div class="section-intro">
+            <div class="section-intro sr-only">
               <div>
                 <h2>Education</h2>
               </div>
@@ -277,8 +281,8 @@
                 <span class="timeline-span">Faculty of Science, Eberhard Karls University of T&uuml;bingen</span>
                 <p class="timeline-date">February 2026 - Present</p>
                 <p class="timeline-p timeline-lines pl-0">
-                  <span>Computer Graphics Research Group.</span>
-                  <span>Research area: computer graphics and vision.</span>
+                  <span>Computer Graphics Research Group</span>
+                  <span>Research area: computer graphics and vision</span>
                 </p>
               </article>
 
@@ -287,8 +291,8 @@
                 <span class="timeline-span">Faculty of Engineering, Cairo University</span>
                 <p class="timeline-date">October 2022 - January 2025</p>
                 <p class="timeline-p timeline-lines pl-0">
-                  <span>GPA: 3.97.</span>
-                  <span>Thesis: Neural Implicit Camera and Geometry Representations for Multiview 3D Reconstruction Without Camera Parameters.</span>
+                  <span>GPA: 3.97</span>
+                  <span>Thesis: Neural Implicit Camera and Geometry Representations for Multiview 3D Reconstruction Without Camera Parameters</span>
                 </p>
               </article>
 
@@ -297,9 +301,9 @@
                 <span class="timeline-span">Faculty of Engineering, Cairo University</span>
                 <p class="timeline-date">September 2016 - May 2021</p>
                 <p class="timeline-p timeline-lines pl-0">
-                  <span>Grade: Distinction with Honors.</span>
-                  <span>Rank: 4th out of 71.</span>
-                  <span>Thesis: Face Generation from Text Using StyleGAN2.</span>
+                  <span>Grade: Distinction with Honors</span>
+                  <span>Rank: 4th out of 71</span>
+                  <span>Thesis: Face Generation from Text Using StyleGAN2</span>
                 </p>
               </article>
             </div>
@@ -313,22 +317,6 @@
         &copy; 2026 Mohamed Shawky Sabae
       </div>
     </footer>
-
-    <script
-      src="https://code.jquery.com/jquery-3.5.1.slim.min.js"
-      integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj"
-      crossorigin="anonymous"
-    ></script>
-    <script
-      src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"
-      integrity="sha384-9/reFTGAW83EW2RDu2S0VKaIzap3H66lZH81PoYlFhbGU+6BZp6G7niu735Sk7lN"
-      crossorigin="anonymous"
-    ></script>
-    <script
-      src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"
-      integrity="sha384-B4gt1jrGC7Jh4AgTPSdUtOBvfO8shuf57BaghqFfPlYxofvL8/KUEfYiJOMMV+rV"
-      crossorigin="anonymous"
-    ></script>
     <script>
       (function () {
         var tabs = Array.prototype.slice.call(document.querySelectorAll('.nav-pills a[data-toggle="pill"]'));
@@ -372,6 +360,10 @@
         if (window.location.hash) {
           showTab(window.location.hash, false);
         }
+
+        window.addEventListener('hashchange', function () {
+          showTab(window.location.hash, false);
+        });
       })();
     </script>
   </body>

@@ -1,0 +1,505 @@
+/* Project pages (AEGIR, NoPose-NeuS). Loaded after site.css and follows its theme:
+   white page, Georgia headings, blue accent, thin grey rules, square corners. */
+
+/* ---------- Intro (same header as the other project pages) ---------- */
+
+.proj-intro { padding-bottom: 0; }
+.proj-teaser { max-width: 880px; }
+.proj-teaser video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+}
+
+/* ---------- Chapter headers and bands ---------- */
+
+.proj-eyebrow {
+  display: block;
+  color: var(--accent);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+.proj-section-head { margin-bottom: 22px; }
+.proj-page .paper-shell .proj-section-head h2 {
+  margin: 6px 0 0;
+  padding: 0;
+  border: 0;
+  color: var(--ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.7rem;
+  font-weight: 400;
+  line-height: 1.25;
+}
+.proj-page .paper-shell .proj-lede {
+  max-width: 680px;
+  margin: 10px 0 0;
+  color: var(--soft-ink);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.proj-page .proj-main > section {
+  margin-top: 0;
+  padding: 52px 0;
+}
+.proj-page .proj-main > section + section:not(.proj-band) { border-top: 0; }
+/* Full-width light band behind alternate chapters, without breaking the content column. */
+.proj-band {
+  background: #f8f9fb;
+  box-shadow: 0 0 0 100vmax #f8f9fb;
+  clip-path: inset(0 -100vmax);
+}
+.proj-band .proj-table,
+.proj-band .paper-table table,
+.proj-band .bibtex-card { background: #fff; }
+.proj-band .method-cards article { background: transparent; }
+
+/* The last chapter runs straight into the footer. */
+.proj-page .proj-main { padding-bottom: 0; }
+.proj-page .site-footer { margin-top: 0; }
+
+/* ---------- Sticky section navigation ---------- */
+
+.proj-section-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+}
+.proj-section-nav-inner {
+  position: relative; /* offset parent for the active-link scroll in aegir.js */
+  display: flex;
+  justify-content: center;
+  gap: 26px;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 22px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.proj-section-nav-inner::-webkit-scrollbar { display: none; }
+.proj-section-nav a {
+  flex: none;
+  padding: 12px 0 10px;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+.proj-section-nav a:hover { color: var(--ink); text-decoration: none; }
+.proj-section-nav a.is-active { border-bottom-color: var(--accent); color: var(--accent); }
+.proj-section-nav a span {
+  margin-right: 6px;
+  color: #a3a8ae;
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+.proj-section-nav a.is-active span { color: var(--accent); }
+
+/* Editing panels: the tab label replaces each block's old heading. */
+.proj-panels > .proj-panel > .paper-figure:first-child { margin-top: 4px; }
+.proj-light-table { overflow-x: auto; }
+.proj-light-table table { margin: 0; }
+
+/* ---------- Main content ---------- */
+
+.proj-main { padding-top: 0; }
+.proj-page .paper-shell section { scroll-margin-top: 56px; }
+
+.proj-subhead {
+  margin: 30px 0 10px;
+  color: var(--ink);
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+/* Highlights and method steps share the plain card style of .method-cards. */
+.proj-highlights {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin: 6px 0 8px;
+}
+.proj-highlights article {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.proj-highlight-icon {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--accent);
+  font-size: 1rem;
+}
+.proj-highlights h3 {
+  margin: 0 0 6px;
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.proj-page .paper-shell .proj-highlights p {
+  margin: 0;
+  color: var(--soft-ink);
+  font-size: 0.88rem;
+  line-height: 1.65;
+}
+.proj-step {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.proj-media video {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.proj-media.is-dark { background: #000; }
+.proj-build-figure { position: relative; }
+.proj-replay {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: #fff;
+  color: var(--soft-ink);
+  font-size: 0.76rem;
+  font-weight: 500;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.proj-replay.is-visible { opacity: 1; pointer-events: auto; }
+.proj-replay:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ---------- Tabs (built by aegir.js), styled like the home page tabs ---------- */
+
+.proj-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 4px 22px;
+  margin: 14px 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+.proj-tabs button {
+  padding: 8px 0 7px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.proj-tabs button:hover { color: var(--ink); }
+.proj-tabs button[aria-selected="true"],
+.proj-tabs button[aria-pressed="true"] {
+  border-bottom-color: var(--accent);
+  color: var(--accent);
+}
+.proj-tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.proj-tabs button small {
+  margin-left: 5px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.proj-tab-group {
+  padding: 8px 0 9px;
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.proj-tab-group:not(:first-child) { margin-left: 8px; }
+
+[data-scene-tabs].is-tabbed > [data-scene][hidden] { display: none; }
+.intrinsic-comparisons.is-tabbed { gap: 0; }
+
+/* ---------- Evaluation summary strip ---------- */
+
+.proj-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin: 6px 0 20px;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+}
+.proj-stats li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 10px;
+  text-align: center;
+}
+.proj-stats li + li { border-left: 1px solid var(--line); }
+.proj-stats strong {
+  color: var(--ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.45rem;
+  font-weight: 400;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.proj-stats span {
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.35;
+}
+
+/* ---------- Results tables: same booktabs look as the lighting table ---------- */
+
+.proj-table-card { margin: 16px 0 6px; }
+.proj-table-title {
+  margin-bottom: 6px;
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.proj-table-scroll { overflow-x: auto; }
+.proj-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 2px solid #72777d;
+  border-bottom: 1px solid #72777d;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.proj-table th,
+.proj-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid #eceef1;
+  text-align: center;
+}
+.proj-table thead th {
+  background: #f6f7f8;
+  color: var(--soft-ink);
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.proj-table thead tr:first-child th { color: var(--ink); }
+.proj-table tbody th {
+  color: var(--soft-ink);
+  font-weight: 400;
+  text-align: left;
+}
+.proj-table tbody tr:last-child th,
+.proj-table tbody tr:last-child td { border-bottom: 0; }
+.proj-table tr.is-ours th,
+.proj-table tr.is-ours td { background: #f6f7f8; }
+.proj-table tr.is-ours th { color: var(--ink); }
+.proj-table .is-best { color: var(--ink); font-weight: 700; }
+.proj-table .is-second { text-decoration: underline; text-underline-offset: 3px; }
+.proj-page .paper-shell .proj-table-note {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+  line-height: 1.55;
+}
+.proj-table-note .is-best { color: var(--ink); font-weight: 700; }
+.proj-table-note .is-second { text-decoration: underline; text-underline-offset: 3px; }
+
+.proj-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 26px;
+  align-items: start;
+}
+.proj-table-card.is-compact { margin-top: 0; }
+.proj-split.is-table-heavy { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.45fr); }
+.proj-split.is-table-heavy .proj-table th,
+.proj-split.is-table-heavy .proj-table td { padding: 6px 6px; }
+/* Beside text, let column headers wrap so the table fits its half of the row. */
+.proj-split .proj-table thead th,
+.proj-split .proj-table tbody th { white-space: normal; }
+
+/* Wide tables and grids extend past the 820px text column, up to the 1000px page width. */
+.proj-page .proj-breakout {
+  margin-left: calc(50% - min(500px, 50vw - 22px));
+  margin-right: calc(50% - min(500px, 50vw - 22px));
+}
+.proj-page .paper-figure.proj-breakout > figcaption { max-width: 820px; }
+
+/* Eight-column material comparison: keep cells legible and let it scroll on narrow screens. */
+.proj-intrinsic-table { min-width: 860px; }
+
+/* ---------- Emitter ablation viewer ---------- */
+
+.proj-ablation {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+}
+.proj-ablation-scene {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+.proj-ablation figure { margin: 0; }
+/* Most scenes are 16:9 and the bathroom is square: show every image whole in a 16:9 frame. */
+.proj-ablation img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: #f6f7f8;
+}
+.proj-ablation-stack img { display: none; }
+.proj-ablation[data-active="point"] img[data-variant="point"],
+.proj-ablation[data-active="iso-area"] img[data-variant="iso-area"],
+.proj-ablation[data-active="disk"] img[data-variant="disk"],
+.proj-ablation[data-active="ani-area"] img[data-variant="ani-area"],
+.proj-ablation[data-active="full"] img[data-variant="full"] { display: block; }
+.proj-ablation figcaption {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.74rem;
+  text-align: center;
+}
+.proj-ablation-variant figcaption span { color: var(--ink); font-weight: 600; }
+
+/* ---------- Paper captions, lead-ins, applications grid ---------- */
+
+.proj-page .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+/* Table captions sit above the table, as in the paper. */
+.proj-page .paper-shell .proj-table-caption {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+.proj-table-caption strong { color: var(--ink); font-weight: 600; }
+.proj-page .paper-shell .proj-lead-in {
+  margin: 22px 0 10px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.proj-page .paper-shell .proj-after-table { margin-top: 26px; }
+.proj-highlights article > p { margin-top: 0; }
+
+.proj-app-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px 8px;
+  align-items: start;
+}
+.proj-app-grid h4 {
+  grid-column: 1 / -1;
+  margin: 10px 0 0;
+  color: var(--ink);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-align: center;
+}
+.proj-app-grid > span {
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-align: center;
+}
+.proj-app-grid img { display: block; width: 100%; }
+
+
+/* ---------- NoPose-NeuS page ---------- */
+
+.proj-dtu-table td:nth-child(2),
+.proj-dtu-table thead th:nth-child(2) { text-align: left; }
+.proj-panels > .proj-panel > .paper-figure:first-child { margin-top: 4px; }
+.comparison-stack.is-tabbed { gap: 0; }
+/* Per-scan tables (16 value columns) need tighter cells. */
+.proj-dense .proj-table th,
+.proj-dense .proj-table td { padding: 6px 5px; font-size: 0.76rem; }
+.proj-table .proj-group-label { color: var(--ink); font-weight: 600; vertical-align: top; }
+.proj-table tr:has(.proj-group-label:not(:empty)) th,
+.proj-table tr:has(.proj-group-label:not(:empty)) td { border-top: 1px solid #c9cdd2; }
+.proj-table tbody tr:first-child th,
+.proj-table tbody tr:first-child td { border-top: 0; }
+
+/* ---------- Moving-light frames ---------- */
+
+.proj-frame-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.proj-frame-grid figure { margin: 0; }
+.proj-frame-grid img { display: block; width: 100%; }
+.proj-frame-grid figcaption {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  text-align: center;
+}
+
+/* ---------- Scroll reveal (only when JS is running) ---------- */
+
+.js .proj-page .reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.js .proj-page .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 860px) {
+  .proj-page .proj-main > section { padding: 40px 0; }
+  .proj-page .paper-shell .proj-section-head h2 { font-size: 1.45rem; }
+  .proj-highlights { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .proj-section-nav-inner { justify-content: flex-start; gap: 20px; }
+  .proj-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .proj-stats li:nth-child(4) { border-left: 0; }
+  .proj-stats li:nth-child(n + 4) { border-top: 1px solid var(--line); }
+  .proj-split { grid-template-columns: minmax(0, 1fr); }
+  .proj-ablation { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .proj-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .proj-stats li:nth-child(odd) { border-left: 0; }
+  .proj-stats li:nth-child(4) { border-left: 1px solid var(--line); }
+  .proj-stats li:nth-child(n + 3) { border-top: 1px solid var(--line); }
+  .proj-stats li:last-child { grid-column: 1 / -1; }
+  .proj-frame-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .proj-tab-group { flex-basis: 100%; padding-bottom: 0; }
+  .proj-tab-group:not(:first-child) { margin-left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .proj-page .reveal { opacity: 1; transform: none; transition: none; }
+}

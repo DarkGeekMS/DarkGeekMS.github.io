@@ -2,21 +2,29 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <script>document.documentElement.classList.add("js");</script>
     <title>AEGIR | Mohamed Shawky Sabae</title>
-    <meta name="description" content="AEGIR models explicit area emitters for indoor inverse rendering using Gaussian Splatting." />
+    <meta name="description" content="From multi-view images, AEGIR jointly models local area emitters, 3D geometry, and materials, capturing accurate shadows and complex lighting patterns through localized, physically grounded illumination for realistic re-rendering of novel views, relighting, and object insertion." />
     <meta name="author" content="Mohamed Shawky Sabae" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="canonical" href="https://darkgeekms.github.io/projects/aegir/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="AEGIR: Modeling Area Emitters for Indoor Inverse Rendering Using Gaussian Splatting" />
+    <meta property="og:description" content="From multi-view images, AEGIR jointly models local area emitters, 3D geometry, and materials, capturing accurate shadows and complex lighting patterns through localized, physically grounded illumination for realistic re-rendering of novel views, relighting, and object insertion." />
+    <meta property="og:url" content="https://darkgeekms.github.io/projects/aegir/" />
+    <meta property="og:image" content="https://darkgeekms.github.io/assets/images/projects/aegir/paper/aegir-teaser.png" />
+    <meta name="twitter:card" content="summary_large_image" />
 
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.14.0/css/all.min.css"
     />
-    <link rel="stylesheet" href="../../assets/css/minimalist.css?v=20260707-affiliations" />
-    <link rel="stylesheet" href="../../assets/css/academic.css?v=20260927" />
+    <link rel="stylesheet" href="../../assets/css/site.css?v=20261127" />
+    <link rel="stylesheet" href="../../assets/css/project.css?v=20261127c" />
     <link rel="icon" type="image/svg+xml" href="../../assets/images/icon.svg" />
   </head>
-  <body class="paper-page aegir-page">
-    <main class="paper-shell">
+  <body class="paper-page aegir-page proj-page">
+    <div class="paper-shell proj-intro">
       <nav class="paper-topline">
         <a href="../../"><i class="fas fa-home" aria-hidden="true"></i> Mohamed Shawky Sabae</a>
         <a href="../../#publications"><i class="fas fa-book-open" aria-hidden="true"></i> Publications</a>
@@ -38,628 +46,1049 @@
         <div class="paper-links">
           <a href="https://arxiv.org/abs/2606.28635" target="_blank" rel="noopener"><i class="far fa-file-pdf" aria-hidden="true"></i> Paper</a>
           <span class="is-disabled"><i class="fas fa-code" aria-hidden="true"></i> Code <span class="coming-soon">Coming soon</span></span>
+          <a href="#bibtex"><i class="fas fa-quote-right" aria-hidden="true"></i> BibTeX</a>
         </div>
       </header>
 
-      <figure class="paper-figure hero-figure video-figure">
-        <video controls autoplay muted loop playsinline preload="metadata" aria-label="AEGIR teaser video">
-          <source src="../../assets/images/projects/aegir/paper/aegir_full_teaser.mp4" type="video/mp4" />
+      <figure class="paper-figure hero-figure video-figure proj-teaser">
+        <video controls autoplay muted loop playsinline preload="auto" poster="../../assets/images/projects/aegir/videos/aegir-teaser-v2-poster.jpg" aria-label="AEGIR teaser video: method overview and results">
+          <source src="../../assets/images/projects/aegir/videos/aegir-teaser-v2.mp4" type="video/mp4" />
           Your browser does not support the video tag.
         </video>
         <figcaption>
-          <strong>AEGIR</strong> models indoor illumination with explicit local area emitters, improving illumination estimation, intrinsic decomposition, and controllable scene editing.
+          <strong>AEGIR Overview.</strong> From multi-view images, AEGIR jointly models local area emitters, 3D geometry, and materials, capturing accurate shadows and complex lighting patterns through localized, physically grounded illumination for realistic re-rendering of novel views, relighting, and object insertion.
         </figcaption>
       </figure>
 
-      <section id="abstract">
-        <h2>Abstract</h2>
-        <p>
-          Inverse rendering is ill-posed because illumination, geometry, and material appearance are entangled in the input images.
-          Existing relightable Gaussian Splatting methods often approximate illumination with point lights, environment maps, or implicit light fields,
-          which makes finite-area lights and soft local shadows difficult to recover.
-        </p>
-        <p>
-          <strong>AEGIR</strong> introduces explicit local area emitters into a relightable Gaussian Splatting representation.
-          By jointly optimizing emitters, geometry, and PBR materials with differentiable deferred rendering and visibility tracing,
-          <strong>AEGIR</strong> improves lighting reconstruction and enables controllable scene editing.
-        </p>
-      </section>
+    </div>
 
-      <section id="method">
-        <h2>Method Overview</h2>
+    <nav class="proj-section-nav" aria-label="Page sections">
+      <div class="proj-section-nav-inner">
+        <a href="#overview"><span>01</span>Abstract</a>
+        <a href="#method"><span>02</span>Methodology</a>
+        <a href="#lighting"><span>03</span>Lighting</a>
+        <a href="#intrinsic-decomposition"><span>04</span>Re-rendering</a>
+        <a href="#ablation"><span>05</span>Ablation</a>
+        <a href="#applications"><span>06</span>Relighting</a>
+        <a href="#bibtex"><span>07</span>BibTeX</a>
+      </div>
+    </nav>
+
+    <main class="paper-shell proj-main">
+      <section id="overview" class="reveal">
+        <header class="proj-section-head">
+          <span class="proj-eyebrow">01</span>
+          <h2>Abstract</h2>
+        </header>
         <p>
-          <strong>AEGIR</strong> represents indoor light sources as localized anisotropic 3D primitives with learnable position,
-          orientation, color, scale, and angular emission. This representation lets lighting explain shadows and highlights
-          while reducing their leakage into albedo.
+          Inverse rendering requires separating illumination from surface materials, which is highly ambiguous due to their tight coupling in observed images.
+          While Gaussian Splatting is efficient for novel view synthesis, existing relightable methods approximate scene lighting using discrete point lights, global environment maps, or implicit representations, while surface-emission methods model area emission on reconstructed regions identified with emitter masks.
+          We present <strong>AEGIR</strong> (<strong>A</strong>rea <strong>E</strong>mitters for <strong>G</strong>aussian <strong>I</strong>nverse <strong>R</strong>endering), a framework that models compact local area emitters with an anisotropic angular emission profile within a relightable Gaussian Splatting representation.
+          AEGIR approximates local light transport with explicit emitters separate from reconstructed scene surfaces and improves decomposition on the evaluated benchmarks.
+          Experiments show that explicit area emitters improve illumination reconstruction and enhance downstream tasks, including held-out view re-rendering, controlled relighting, and virtual object insertion, particularly in scenes with complex local lighting.
         </p>
-        <div class="method-cards">
+
+        <p class="proj-lead-in">In summary, our core contributions are:</p>
+        <div class="proj-highlights">
           <article>
-            <h3>Area Emitters</h3>
-            <p>
-              Each emitter uses anisotropic scale and a Super-Gaussian angular falloff, allowing one primitive
-              to vary from broad omnidirectional emission to more directional fixtures.
-            </p>
+            <span class="proj-highlight-icon"><i class="far fa-lightbulb" aria-hidden="true"></i></span>
+            <p>An explicit area emitter formulation with independently optimized position, spatial extent, orientation and angular emission, separate from the scene surface representation.</p>
           </article>
           <article>
-            <h3>Deferred Rendering</h3>
-            <p>
-              A deferred G-buffer stores albedo, roughness, metallic, and surface normals.
-              A microfacet BRDF evaluates illumination with emitter sampling and visibility tracing.
-            </p>
+            <span class="proj-highlight-icon"><i class="fas fa-layer-group" aria-hidden="true"></i></span>
+            <p>A regularized Gaussian Splatting framework that jointly recovers emitter geometry and angular emission, scene geometry and PBR materials from multi-view images without emitter masks, using staged optimization and soft material priors.</p>
           </article>
           <article>
-            <h3>Joint Optimization</h3>
-            <p>
-              Photometric losses, diffusion material priors, edge-aware smoothness, light regularization, and
-              a final emitter-only refinement stabilize the decomposition.
-            </p>
+            <span class="proj-highlight-icon"><i class="fas fa-adjust" aria-hidden="true"></i></span>
+            <p>A physically grounded rendering model that evaluates illumination directly from area emitters, enabling physically consistent downstream applications such as held-out view re-rendering, controlled scene relighting, and virtual object insertion.</p>
           </article>
         </div>
       </section>
 
-      <section id="pipeline">
-        <h2>Optimization Pipeline</h2>
+      <section id="method" class="reveal proj-band">
+        <header class="proj-section-head">
+          <span class="proj-eyebrow">02</span>
+          <h2>Methodology</h2>
+        </header>
+        <p>
+          For stable physically based shading, AEGIR uses 2D Gaussian Splatting (2DGS), whose planar primitives provide more reliable surface geometry and normals than volumetric splatting.
+          As illustrated in Figure 2, we couple these relightable Gaussians with a unified area emitter representation that explicitly parameterizes light shape and emission profile to model spatially varying illumination with realistic attenuation and soft shadows.
+          Deferred rendering with multiple importance sampling jointly optimizes geometry, illumination, and intrinsic materials under carefully designed constraints, producing physically grounded illumination and consistent material disentanglement.
+        </p>
+        <div class="method-cards proj-steps">
+          <article>
+            <span class="proj-step">1</span>
+            <h3>Explicit Local Area Emitters</h3>
+            <p>
+              We propose representing explicit area emitters as a dynamic collection of anisotropic 3D ellipsoids with a Super-Gaussian angular falloff distribution.
+              During optimization, all parameters are updated and the emitter set is dynamically split and pruned.
+            </p>
+          </article>
+          <article>
+            <span class="proj-step">2</span>
+            <h3>Deferred Rendering of Relightable Gaussians and Area Emitters</h3>
+            <p>
+              AEGIR utilizes deferred rendering to decouple geometry and material rasterization from lighting evaluation.
+              We rasterize 2D Gaussians into a G-buffer containing albedo, roughness, metallic, and surface normals, and evaluate the rendering equation with a microfacet BRDF using Monte Carlo integration.
+            </p>
+          </article>
+          <article>
+            <span class="proj-step">3</span>
+            <h3>Joint Optimization and Training Curriculum</h3>
+            <p>
+              Without strict constraints, the optimization tends to bake shadows or highlights into the material representation.
+              We therefore use a progressive curriculum.
+            </p>
+          </article>
+        </div>
+
         <figure class="paper-figure wide-figure">
-          <img src="../../assets/images/projects/aegir/paper/aegir-pipeline.png" alt="AEGIR optimization framework" />
+          <div class="proj-media">
+            <img src="../../assets/images/projects/aegir/paper/aegir-pipeline-rebuttal.jpg" alt="AEGIR optimization framework" />
+          </div>
           <figcaption>
-            Parameterized area emitters are initialized from multi-view observations and jointly optimized with Gaussian geometry and PBR materials.
+            <strong>AEGIR Optimization Framework.</strong> Parameterized area emitters are initialized from multi-view inputs and jointly optimized with 2D Gaussian geometry and PBR materials within a deferred rendering framework, enabling physically based scene decomposition.
           </figcaption>
         </figure>
-      </section>
 
-      <section id="area-emitters">
-        <h2>Area Emitter Formulation</h2>
+        <h3 class="proj-subhead">Anisotropic Super-Gaussian Emitter Formulation</h3>
         <p>
-          <strong>AEGIR</strong> models each light as a learnable ellipsoidal emitter.
-          Its spatial scale controls the emitter shape, the angular spread controls how broad or directional the light is,
-          and the Super-Gaussian falloff controls whether the illumination decays softly or sharply.
+          (1)&nbsp;<strong>Axis-Aligned Anisotropic Spread:</strong> Rather than assuming a uniform angular spread, we project <b>&omega;</b><sub>i,e</sub> onto the emitter's local coordinate frame {<b>u</b><sub>e</sub>, <b>v</b><sub>e</sub>, <b>w</b><sub>e</sub>}.
+          Independent coefficients &sigma;<sub>e,u</sub>, &sigma;<sub>e,v</sub>, and &sigma;<sub>e,w</sub> decouple the angular spread across the three axes, allowing one primitive to represent sources ranging from near-isotropic bulbs to directional elongated fixtures.
         </p>
-        <h3 class="figure-group-title">Emitter Parameterization</h3>
+        <p>
+          (2)&nbsp;<strong>Super-Gaussian Angular Falloff:</strong> The learnable power &rho;<sub>e</sub> generalizes the standard Gaussian profile (&rho;<sub>e</sub>=1), allowing the model to manipulate the light source falloff.
+          Together, <b>&sigma;</b><sub>e</sub> and &rho;<sub>e</sub> represent angular profiles ranging from broad, smoothly varying emission to narrowly concentrated, sharply falling directional emission.
+          The spatial scales <b>s</b><sub>e</sub>, rather than &rho;<sub>e</sub>, determine the emitter extent that produces soft shadows.
+        </p>
         <figure class="paper-figure grouped-figure">
           <div class="comparison-grid two-col">
             <figure>
-              <img src="../../assets/images/projects/aegir/paper/aegir-emitter-parameters.png" alt="Effect of AEGIR area emitter parameters" />
-              <figcaption>Emitter scale, angular spread, and falloff.</figcaption>
+              <img src="../../assets/images/projects/aegir/paper/aegir-emitter-parameters-rebuttal.png" alt="Effect of area emitter parameters" />
+              <figcaption>(a) Effect of area emitter parameters.</figcaption>
             </figure>
             <figure>
-              <img src="../../assets/images/projects/aegir/paper/aegir-sampling.png" alt="AEGIR area emitter sampling and visibility tracing" />
-              <figcaption>Emitter sampling and visibility tracing.</figcaption>
+              <img src="../../assets/images/projects/aegir/paper/aegir-sampling-rebuttal.png" alt="Area emitter sampling and visibility tracing" />
+              <figcaption>(b) Area emitter sampling and visibility tracing.</figcaption>
             </figure>
           </div>
           <figcaption>
-            Area emitter parameterization and sampling strategy used for soft local illumination.
+            <strong>Area Emitter Formulation and Evaluation.</strong> (a) The spatial scales (<b>s</b><sub>e</sub>) determine the sampled ellipsoid, while the angular parameters (<b>&sigma;</b><sub>e</sub> and &rho;<sub>e</sub>) determine the emitted radiance profile. (b) Illumination is evaluated using emitter surface sampling and visibility tracing, which resolves complex occlusions and generates accurate soft shadows.
           </figcaption>
         </figure>
       </section>
 
-      <section id="lighting">
-        <h2>Lighting Estimation Results</h2>
+      <section id="lighting" class="reveal">
+        <header class="proj-section-head">
+          <span class="proj-eyebrow">03</span>
+          <h2>Core Contribution: Explicit Local Area Emitters</h2>
+        </header>
         <p>
-          <strong>AEGIR</strong> evaluates lighting in a controlled Mitsuba setup by fixing ground-truth geometry and materials
-          and re-rendering each scene with the recovered lights. This isolates illumination quality,
-          showing that explicit area emitters better match the reference lighting and recover smoother indoor illumination
-          than point-light or environment-map baselines.
+          To rigorously evaluate the estimated lighting, we use a controlled Mitsuba pipeline that isolates illumination errors from geometry and materials.
+          We then re-render each scene with fixed ground-truth geometry and materials, so the metrics reflect lighting errors only.
         </p>
-        <h3 class="figure-group-title">Lighting Reconstruction</h3>
-        <figure class="paper-figure matrix-figure">
-          <div class="matrix-scroll">
-            <div class="lighting-matrix">
-              <span class="matrix-corner" aria-hidden="true"></span>
-              <span class="matrix-head">Reference</span>
-              <span class="matrix-head"><strong>AEGIR (ours)</strong></span>
-              <span class="matrix-head">GS-ID</span>
-              <span class="matrix-head">IRGS</span>
-
-              <span class="matrix-row-label">Indoor</span>
-              <figure>
-                <img src="../../assets/images/projects/aegir/emitters/original-living-indoor.png" alt="Ground-truth indoor lighting reference" />
-              </figure>
-              <figure class="inset-figure">
-                <img src="../../assets/images/projects/aegir/emitters/aegir-living-indoor.png" alt="AEGIR indoor lighting estimation result" />
-                <img class="lighting-inset" src="../../assets/images/projects/aegir/emitters/aegir-living-indoor-light.png" alt="AEGIR indoor direct illumination inset" />
-              </figure>
-              <figure class="inset-figure">
-                <img src="../../assets/images/projects/aegir/emitters/gsid-living-indoor.png" alt="GS-ID indoor lighting estimation result" />
-                <img class="lighting-inset" src="../../assets/images/projects/aegir/emitters/gsid-living-indoor-light.png" alt="GS-ID indoor direct illumination inset" />
-              </figure>
-              <figure class="inset-figure">
-                <img src="../../assets/images/projects/aegir/emitters/irgs-living-indoor.png" alt="IRGS indoor lighting estimation result" />
-                <img class="lighting-inset" src="../../assets/images/projects/aegir/emitters/irgs-living-indoor-light.png" alt="IRGS indoor direct illumination inset" />
-              </figure>
-
-              <span class="matrix-row-label">Environment</span>
-              <figure>
-                <img src="../../assets/images/projects/aegir/emitters/original-bed-env.png" alt="Ground-truth environment lighting reference" />
-              </figure>
-              <figure class="inset-figure">
-                <img src="../../assets/images/projects/aegir/emitters/aegir-bed-env.png" alt="AEGIR environment lighting estimation result" />
-                <img class="lighting-inset" src="../../assets/images/projects/aegir/emitters/aegir-bed-env-light.png" alt="AEGIR environment direct illumination inset" />
-              </figure>
-              <figure class="inset-figure">
-                <img src="../../assets/images/projects/aegir/emitters/gsid-bed-env.png" alt="GS-ID environment lighting estimation result" />
-                <img class="lighting-inset" src="../../assets/images/projects/aegir/emitters/gsid-bed-env-light.png" alt="GS-ID environment direct illumination inset" />
-              </figure>
-              <figure class="inset-figure">
-                <img src="../../assets/images/projects/aegir/emitters/irgs-bed-env.png" alt="IRGS environment lighting estimation result" />
-                <img class="lighting-inset" src="../../assets/images/projects/aegir/emitters/irgs-bed-env-light.png" alt="IRGS environment direct illumination inset" />
-              </figure>
-            </div>
+        <div class="proj-split is-table-heavy">
+          <div>
+            <p>
+              For indoor lighting, IRGS fails to localize the ceiling light and instead places energy at the windows using environment map radiance, causing severe underexposure (11.26 dB PSNR).
+              AEGIR best matches the ground truth (31.42 dB), recovering smoother indoor shading.
+              AEGIR again performs best (30.22 dB), with smoother window illumination closest to the ground truth.
+              Across both settings, AEGIR achieves the best PSNR, SSIM, and LPIPS among the evaluated lighting representations.
+            </p>
           </div>
-          <figcaption>
-            Lighting reconstruction under indoor and environment illumination. Insets show recovered direct illumination maps for each estimated lighting representation.
-          </figcaption>
-        </figure>
-        <figure class="paper-figure wide-figure video-figure direct-light-video">
-          <div class="direct-light-video-grid">
-            <figure>
-              <video controls autoplay muted loop playsinline preload="metadata" aria-label="AEGIR bedroom direct-light visualization video">
-                <source src="../../assets/images/projects/aegir/emitters/bedroom-direct-light.mp4" type="video/mp4" />
-                Your browser does not support the video tag.
-              </video>
-              <figcaption>Bedroom</figcaption>
-            </figure>
-            <figure>
-              <video controls autoplay muted loop playsinline preload="metadata" aria-label="AEGIR Livingroom direct-light visualization video">
-                <source src="../../assets/images/projects/aegir/emitters/livingroom-direct-light.mp4" type="video/mp4" />
-                Your browser does not support the video tag.
-              </video>
-              <figcaption>Livingroom</figcaption>
-            </figure>
+          <div class="proj-table-card is-compact">
+          <p class="proj-table-caption"><strong>Quantitative evaluation of pure lighting estimation.</strong> Metrics are computed by re-rendering each scene in Mitsuba using the light sources estimated by each method and comparing against renderings under ground-truth light sources.</p>
+          <div class="proj-table-scroll">
+            <table class="proj-table">
+              <thead>
+                <tr><th rowspan="2" scope="col">Method</th><th colspan="3" scope="colgroup">Indoor Lighting</th><th colspan="3" scope="colgroup">Environment Lighting</th></tr>
+                <tr><th>PSNR&thinsp;&uarr;</th><th>SSIM&thinsp;&uarr;</th><th>LPIPS&thinsp;&darr;</th><th>PSNR&thinsp;&uarr;</th><th>SSIM&thinsp;&uarr;</th><th>LPIPS&thinsp;&darr;</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">GS-ID</th><td class="is-second">28.35</td><td class="is-second">0.92</td><td class="is-second">0.11</td><td>26.35</td><td>0.86</td><td>0.15</td></tr>
+                <tr><th scope="row">IRGS</th><td>11.26</td><td>0.49</td><td>0.25</td><td class="is-second">28.98</td><td class="is-second">0.88</td><td class="is-second">0.14</td></tr>
+                <tr class="is-ours"><th scope="row"><strong>AEGIR (Ours)</strong></th><td class="is-best">31.42</td><td class="is-best">0.94</td><td class="is-best">0.06</td><td class="is-best">30.22</td><td class="is-best">0.92</td><td class="is-best">0.07</td></tr>
+              </tbody>
+            </table>
           </div>
-          <figcaption>
-            Direct illumination visualizations for the Bedroom and Livingroom scenes, showing that AEGIR recovers spatially consistent illumination maps across different viewpoints.
-          </figcaption>
-        </figure>
-        <div class="paper-table">
-          <table>
-            <thead>
-              <tr>
-                <th rowspan="2">Method</th>
-                <th colspan="3">Indoor Lighting</th>
-                <th colspan="3">Environment Lighting</th>
-              </tr>
-              <tr>
-                <th>PSNR</th>
-                <th>SSIM</th>
-                <th>LPIPS</th>
-                <th>PSNR</th>
-                <th>SSIM</th>
-                <th>LPIPS</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th>GS-ID</th>
-                <td>28.35</td>
-                <td>0.92</td>
-                <td>0.11</td>
-                <td>26.35</td>
-                <td>0.86</td>
-                <td>0.15</td>
-              </tr>
-              <tr>
-                <th>IRGS</th>
-                <td>11.26</td>
-                <td>0.49</td>
-                <td>0.25</td>
-                <td>28.98</td>
-                <td>0.88</td>
-                <td>0.14</td>
-              </tr>
-              <tr class="is-best">
-                <th><strong>AEGIR</strong></th>
-                <td>31.42</td>
-                <td>0.94</td>
-                <td>0.06</td>
-                <td>30.22</td>
-                <td>0.92</td>
-                <td>0.07</td>
-              </tr>
-            </tbody>
-          </table>
         </div>
+        </div>
+        <figure class="paper-figure matrix-figure">
+                  <div class="matrix-scroll">
+                    <div class="lighting-matrix">
+                      <span class="matrix-corner" aria-hidden="true"></span>
+                      <span class="matrix-head">Reference</span>
+                      <span class="matrix-head"><strong>AEGIR (Ours)</strong></span>
+                      <span class="matrix-head">GS-ID</span>
+                      <span class="matrix-head">IRGS</span>
+
+                      <span class="matrix-row-label">Indoor</span>
+                      <figure>
+                        <img src="../../assets/images/projects/aegir/emitters/original-living-indoor.png" alt="Ground-truth indoor lighting reference" />
+                      </figure>
+                      <figure class="inset-figure">
+                        <img src="../../assets/images/projects/aegir/emitters/aegir-living-indoor.png" alt="AEGIR indoor lighting estimation result" />
+                        <img class="lighting-inset" src="../../assets/images/projects/aegir/emitters/aegir-living-indoor-light.png" alt="AEGIR indoor direct illumination inset" />
+                      </figure>
+                      <figure class="inset-figure">
+                        <img src="../../assets/images/projects/aegir/emitters/gsid-living-indoor.png" alt="GS-ID indoor lighting estimation result" />
+                        <img class="lighting-inset" src="../../assets/images/projects/aegir/emitters/gsid-living-indoor-light.png" alt="GS-ID indoor direct illumination inset" />
+                      </figure>
+                      <figure class="inset-figure">
+                        <img src="../../assets/images/projects/aegir/emitters/irgs-living-indoor.png" alt="IRGS indoor lighting estimation result" />
+                        <img class="lighting-inset" src="../../assets/images/projects/aegir/emitters/irgs-living-indoor-light.png" alt="IRGS indoor direct illumination inset" />
+                      </figure>
+
+                      <span class="matrix-row-label">Environment</span>
+                      <figure>
+                        <img src="../../assets/images/projects/aegir/emitters/original-bed-env.png" alt="Ground-truth environment lighting reference" />
+                      </figure>
+                      <figure class="inset-figure">
+                        <img src="../../assets/images/projects/aegir/emitters/aegir-bed-env.png" alt="AEGIR environment lighting estimation result" />
+                        <img class="lighting-inset" src="../../assets/images/projects/aegir/emitters/aegir-bed-env-light.png" alt="AEGIR environment direct illumination inset" />
+                      </figure>
+                      <figure class="inset-figure">
+                        <img src="../../assets/images/projects/aegir/emitters/gsid-bed-env.png" alt="GS-ID environment lighting estimation result" />
+                        <img class="lighting-inset" src="../../assets/images/projects/aegir/emitters/gsid-bed-env-light.png" alt="GS-ID environment direct illumination inset" />
+                      </figure>
+                      <figure class="inset-figure">
+                        <img src="../../assets/images/projects/aegir/emitters/irgs-bed-env.png" alt="IRGS environment lighting estimation result" />
+                        <img class="lighting-inset" src="../../assets/images/projects/aegir/emitters/irgs-bed-env-light.png" alt="IRGS environment direct illumination inset" />
+                      </figure>
+                    </div>
+                  </div>
+                  <figcaption>
+                    <strong>Qualitative comparison of pure lighting estimation.</strong> Bottom-left insets show direct illumination (shading). AEGIR uses explicit local area emitters, GS-ID combines point lights and an environment map, and IRGS uses only environment maps.
+                  </figcaption>
+                </figure>
+        <figure class="paper-figure wide-figure video-figure direct-light-video">
+                  <div class="direct-light-video-grid">
+                    <figure>
+                      <video controls autoplay muted loop playsinline preload="metadata" aria-label="AEGIR bedroom direct-light visualization video">
+                        <source src="../../assets/images/projects/aegir/emitters/bedroom-direct-light.mp4" type="video/mp4" />
+                        Your browser does not support the video tag.
+                      </video>
+                      <figcaption>Bedroom</figcaption>
+                    </figure>
+                    <figure>
+                      <video controls autoplay muted loop playsinline preload="metadata" aria-label="AEGIR Livingroom direct-light visualization video">
+                        <source src="../../assets/images/projects/aegir/emitters/livingroom-direct-light.mp4" type="video/mp4" />
+                        Your browser does not support the video tag.
+                      </video>
+                      <figcaption>Livingroom</figcaption>
+                    </figure>
+                  </div>
+                </figure>
       </section>
 
-      <section id="intrinsic-decomposition">
-        <h2>Intrinsic Decomposition and View Synthesis Results</h2>
+      <section id="intrinsic-decomposition" class="reveal proj-band">
+        <header class="proj-section-head">
+          <span class="proj-eyebrow">04</span>
+          <h2>Held-out view re-rendering and Intrinsic Disentanglement</h2>
+        </header>
         <div class="intrinsic-summary">
           <div>
             <p>
-              Across real-world benchmarks, <strong>AEGIR</strong> delivers the best novel-view synthesis scores on ScanNet++,
-              Replica, and FIPT-Real. On synthetic scenes, its improved albedo recovery indicates stronger material-illumination
-              disentanglement, enabled by explicit area emitters and the proposed optimization strategy.
+              On synthetic datasets, our method achieves the best overall performance on the Hypersim benchmark in both held-out view re-rendering and albedo recovery, outperforming the next best method by nearly 3 dB in albedo PSNR.
+              On FIPT-Synthetic, our method remains competitive with IRIS, which achieves slightly higher held-out view re-rendering scores on this dataset by baking residual illumination into the surface albedo.
+              In contrast, our approach maintains better material recovery without relying on such artifacts.
             </p>
           </div>
           <figure class="paper-figure plot-figure compact-plot">
-            <img src="../../assets/images/projects/aegir/intrinsic-comparison/albedo-vs-render-psnr.png" alt="AEGIR albedo versus render PSNR plot" />
+            <img src="../../assets/images/projects/aegir/comparisons/albedo-vs-render-psnr.png" alt="Albedo PSNR versus render PSNR for AEGIR and six baselines" />
             <figcaption>
-              <strong>AEGIR</strong> improves material accuracy while preserving novel-view synthesis quality.
+              <strong>Disentanglement plot on synthetic datasets.</strong> Albedo vs. render PSNR shows that AEGIR improves both material accuracy and held-out view re-rendering.
             </figcaption>
           </figure>
         </div>
-        <h3 class="figure-group-title">Intrinsic Decomposition Comparisons</h3>
-        <figure class="paper-figure table-figure">
-          <div class="intrinsic-comparisons">
-            <article>
-              <h4>FIPT Real Classroom</h4>
-              <div class="matrix-scroll">
-                <table class="intrinsic-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Property</th>
-                      <th scope="col">Reference</th>
-                      <th scope="col"><strong>AEGIR (ours)</strong></th>
-                      <th scope="col">GS-ID</th>
-                      <th scope="col">IRGS</th>
-                      <th scope="col">IRIS</th>
-                      <th scope="col">NeILF++</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <th scope="row">Render</th>
-                      <td rowspan="4" class="reference-cell">
-                        <figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/classroom/rgb.png" alt="Classroom ground-truth RGB reference" /></figure>
-                      </td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/classroom/aegir/rgb.png" alt="Classroom AEGIR render" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/classroom/gsid/rgb.png" alt="Classroom GS-ID render" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/classroom/irgs/rgb.png" alt="Classroom IRGS render" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/classroom/iris/rgb.png" alt="Classroom IRIS render" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/classroom/neilfpp/rgb.png" alt="Classroom NeILF++ render" /></figure></td>
-                    </tr>
-                    <tr>
-                      <th scope="row">Albedo</th>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/classroom/aegir/albedo.png" alt="Classroom AEGIR albedo" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/classroom/gsid/albedo.png" alt="Classroom GS-ID albedo" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/classroom/irgs/albedo.png" alt="Classroom IRGS albedo" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/classroom/iris/albedo.png" alt="Classroom IRIS albedo" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/classroom/neilfpp/albedo.png" alt="Classroom NeILF++ albedo" /></figure></td>
-                    </tr>
-                    <tr>
-                      <th scope="row">Roughness</th>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/classroom/aegir/rough.png" alt="Classroom AEGIR roughness" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/classroom/gsid/rough.png" alt="Classroom GS-ID roughness" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/classroom/irgs/rough.png" alt="Classroom IRGS roughness" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/classroom/iris/rough.png" alt="Classroom IRIS roughness" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/classroom/neilfpp/rough.png" alt="Classroom NeILF++ roughness" /></figure></td>
-                    </tr>
-                    <tr>
-                      <th scope="row">Metallic</th>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/classroom/aegir/metal.png" alt="Classroom AEGIR metallic" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/classroom/gsid/metal.png" alt="Classroom GS-ID metallic" /></figure></td>
-                      <td class="na-cell">N/A</td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/classroom/iris/metal.png" alt="Classroom IRIS metallic" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/classroom/neilfpp/metal.png" alt="Classroom NeILF++ metallic" /></figure></td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </article>
-
-            <article>
-              <h4>FIPT Real Conferenceroom</h4>
-              <div class="matrix-scroll">
-                <table class="intrinsic-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Property</th>
-                      <th scope="col">Reference</th>
-                      <th scope="col"><strong>AEGIR (ours)</strong></th>
-                      <th scope="col">GS-ID</th>
-                      <th scope="col">IRGS</th>
-                      <th scope="col">IRIS</th>
-                      <th scope="col">NeILF++</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <th scope="row">Render</th>
-                      <td rowspan="4" class="reference-cell">
-                        <figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/conferenceroom/gt.png" alt="Conference Room ground-truth RGB reference" /></figure>
-                      </td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/conferenceroom/aegir/rgb.png" alt="Conference Room AEGIR render" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/conferenceroom/gsid/rgb.png" alt="Conference Room GS-ID render" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/conferenceroom/irgs/rgb.png" alt="Conference Room IRGS render" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/conferenceroom/iris/rgb.png" alt="Conference Room IRIS render" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/conferenceroom/neilfpp/rgb.png" alt="Conference Room NeILF++ render" /></figure></td>
-                    </tr>
-                    <tr>
-                      <th scope="row">Albedo</th>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/conferenceroom/aegir/albedo.png" alt="Conference Room AEGIR albedo" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/conferenceroom/gsid/albedo.png" alt="Conference Room GS-ID albedo" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/conferenceroom/irgs/albedo.png" alt="Conference Room IRGS albedo" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/conferenceroom/iris/albedo.png" alt="Conference Room IRIS albedo" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/conferenceroom/neilfpp/albedo.png" alt="Conference Room NeILF++ albedo" /></figure></td>
-                    </tr>
-                    <tr>
-                      <th scope="row">Roughness</th>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/conferenceroom/aegir/rough.png" alt="Conference Room AEGIR roughness" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/conferenceroom/gsid/rough.png" alt="Conference Room GS-ID roughness" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/conferenceroom/irgs/rough.png" alt="Conference Room IRGS roughness" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/conferenceroom/iris/rough.png" alt="Conference Room IRIS roughness" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/conferenceroom/neilfpp/rough.png" alt="Conference Room NeILF++ roughness" /></figure></td>
-                    </tr>
-                    <tr>
-                      <th scope="row">Metallic</th>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/conferenceroom/aegir/metal.png" alt="Conference Room AEGIR metallic" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/conferenceroom/gsid/metal.png" alt="Conference Room GS-ID metallic" /></figure></td>
-                      <td class="na-cell">N/A</td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/conferenceroom/iris/metal.png" alt="Conference Room IRIS metallic" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/conferenceroom/neilfpp/metal.png" alt="Conference Room NeILF++ metallic" /></figure></td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </article>
-
-            <article>
-              <h4>FIPT Synthetic Livingroom</h4>
-              <div class="matrix-scroll">
-                <table class="intrinsic-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Property</th>
-                      <th scope="col">Reference</th>
-                      <th scope="col"><strong>AEGIR (ours)</strong></th>
-                      <th scope="col">GS-ID</th>
-                      <th scope="col">IRGS</th>
-                      <th scope="col">IRIS</th>
-                      <th scope="col">NeILF++</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <th scope="row">Render</th>
-                      <td rowspan="4" class="reference-cell">
-                        <figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/livingroom/rgb.png" alt="Livingroom ground-truth RGB reference" /></figure>
-                      </td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/livingroom/aegir/rgb.png" alt="Livingroom AEGIR render" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/livingroom/gsid/rgb.png" alt="Livingroom GS-ID render" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/livingroom/irgs/rgb.png" alt="Livingroom IRGS render" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/livingroom/iris/rgb.png" alt="Livingroom IRIS render" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/livingroom/neilfpp/rgb.png" alt="Livingroom NeILF++ render" /></figure></td>
-                    </tr>
-                    <tr>
-                      <th scope="row">Albedo</th>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/livingroom/aegir/albedo.png" alt="Livingroom AEGIR albedo" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/livingroom/gsid/albedo.png" alt="Livingroom GS-ID albedo" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/livingroom/irgs/albedo.png" alt="Livingroom IRGS albedo" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/livingroom/iris/albedo.png" alt="Livingroom IRIS albedo" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/livingroom/neilfpp/albedo.png" alt="Livingroom NeILF++ albedo" /></figure></td>
-                    </tr>
-                    <tr>
-                      <th scope="row">Roughness</th>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/livingroom/aegir/rough.png" alt="Livingroom AEGIR roughness" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/livingroom/gsid/rough.png" alt="Livingroom GS-ID roughness" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/livingroom/irgs/rough.png" alt="Livingroom IRGS roughness" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/livingroom/iris/rough.png" alt="Livingroom IRIS roughness" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/livingroom/neilfpp/rough.png" alt="Livingroom NeILF++ roughness" /></figure></td>
-                    </tr>
-                    <tr>
-                      <th scope="row">Metallic</th>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/livingroom/aegir/metal.png" alt="Livingroom AEGIR metallic" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/livingroom/gsid/metal.png" alt="Livingroom GS-ID metallic" /></figure></td>
-                      <td class="na-cell">N/A</td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/livingroom/iris/metal.png" alt="Livingroom IRIS metallic" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/livingroom/neilfpp/metal.png" alt="Livingroom NeILF++ metallic" /></figure></td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </article>
-
-            <article>
-              <h4>Replica Room 0</h4>
-              <div class="matrix-scroll">
-                <table class="intrinsic-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Property</th>
-                      <th scope="col">Reference</th>
-                      <th scope="col"><strong>AEGIR (ours)</strong></th>
-                      <th scope="col">GS-ID</th>
-                      <th scope="col">IRGS</th>
-                      <th scope="col">IRIS</th>
-                      <th scope="col">NeILF++</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <th scope="row">Render</th>
-                      <td rowspan="4" class="reference-cell">
-                        <figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/room0/rgb.png" alt="Room 0 ground-truth RGB reference" /></figure>
-                      </td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/room0/aegir/rgb.png" alt="Room 0 AEGIR render" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/room0/gsid/rgb.png" alt="Room 0 GS-ID render" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/room0/irgs/rgb.png" alt="Room 0 IRGS render" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/room0/iris/rgb.png" alt="Room 0 IRIS render" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/room0/neilfpp/rgb.png" alt="Room 0 NeILF++ render" /></figure></td>
-                    </tr>
-                    <tr>
-                      <th scope="row">Albedo</th>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/room0/aegir/albedo.png" alt="Room 0 AEGIR albedo" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/room0/gsid/albedo.png" alt="Room 0 GS-ID albedo" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/room0/irgs/albedo.png" alt="Room 0 IRGS albedo" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/room0/iris/albedo.png" alt="Room 0 IRIS albedo" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/room0/neilfpp/albedo.png" alt="Room 0 NeILF++ albedo" /></figure></td>
-                    </tr>
-                    <tr>
-                      <th scope="row">Roughness</th>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/room0/aegir/rough.png" alt="Room 0 AEGIR roughness" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/room0/gsid/rough.png" alt="Room 0 GS-ID roughness" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/room0/irgs/rough.png" alt="Room 0 IRGS roughness" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/room0/iris/rough.png" alt="Room 0 IRIS roughness" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/room0/neilfpp/rough.png" alt="Room 0 NeILF++ roughness" /></figure></td>
-                    </tr>
-                    <tr>
-                      <th scope="row">Metallic</th>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/room0/aegir/metal.png" alt="Room 0 AEGIR metallic" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/room0/gsid/metal.png" alt="Room 0 GS-ID metallic" /></figure></td>
-                      <td class="na-cell">N/A</td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/room0/iris/metal.png" alt="Room 0 IRIS metallic" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/room0/neilfpp/metal.png" alt="Room 0 NeILF++ metallic" /></figure></td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </article>
-
-            <article>
-              <h4>Replica Office 4</h4>
-              <div class="matrix-scroll">
-                <table class="intrinsic-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Property</th>
-                      <th scope="col">Reference</th>
-                      <th scope="col"><strong>AEGIR (ours)</strong></th>
-                      <th scope="col">GS-ID</th>
-                      <th scope="col">IRGS</th>
-                      <th scope="col">IRIS</th>
-                      <th scope="col">NeILF++</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <th scope="row">Render</th>
-                      <td rowspan="4" class="reference-cell">
-                        <figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/office4/rgb.png" alt="Office 4 ground-truth RGB reference" /></figure>
-                      </td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/office4/aegir/rgb.png" alt="Office 4 AEGIR render" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/office4/gsid/rgb.png" alt="Office 4 GS-ID render" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/office4/irgs/rgb.png" alt="Office 4 IRGS render" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/office4/iris/rgb.png" alt="Office 4 IRIS render" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/office4/neilfpp/rgb.png" alt="Office 4 NeILF++ render" /></figure></td>
-                    </tr>
-                    <tr>
-                      <th scope="row">Albedo</th>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/office4/aegir/albedo.png" alt="Office 4 AEGIR albedo" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/office4/gsid/albedo.png" alt="Office 4 GS-ID albedo" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/office4/irgs/albedo.png" alt="Office 4 IRGS albedo" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/office4/iris/albedo.png" alt="Office 4 IRIS albedo" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/office4/neilfpp/albedo.png" alt="Office 4 NeILF++ albedo" /></figure></td>
-                    </tr>
-                    <tr>
-                      <th scope="row">Roughness</th>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/office4/aegir/rough.png" alt="Office 4 AEGIR roughness" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/office4/gsid/rough.png" alt="Office 4 GS-ID roughness" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/office4/irgs/rough.png" alt="Office 4 IRGS roughness" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/office4/iris/rough.png" alt="Office 4 IRIS roughness" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/office4/neilfpp/rough.png" alt="Office 4 NeILF++ roughness" /></figure></td>
-                    </tr>
-                    <tr>
-                      <th scope="row">Metallic</th>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/office4/aegir/metal.png" alt="Office 4 AEGIR metallic" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/office4/gsid/metal.png" alt="Office 4 GS-ID metallic" /></figure></td>
-                      <td class="na-cell">N/A</td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/office4/iris/metal.png" alt="Office 4 IRIS metallic" /></figure></td>
-                      <td><figure><img src="../../assets/images/projects/aegir/intrinsic-comparison/office4/neilfpp/metal.png" alt="Office 4 NeILF++ metallic" /></figure></td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </article>
+        <div class="proj-table-card proj-breakout">
+          <p class="proj-table-caption"><strong>Quantitative evaluation on Hypersim and FIPT-Synthetic datasets.</strong> Best per column is bold, second-best is underlined, &ldquo;&ndash;&rdquo; denotes an unavailable metric.</p>
+          <div class="proj-table-scroll">
+            <table class="proj-table">
+              <thead>
+                <tr><th rowspan="3" scope="col">Method</th><th colspan="6" scope="colgroup">Hypersim</th><th colspan="7" scope="colgroup">FIPT-Synthetic</th><th rowspan="3" scope="col">Time (min)</th></tr>
+                <tr><th colspan="3">Held-out view re-rendering</th><th colspan="3">Albedo</th><th colspan="3">Held-out view re-rendering</th><th colspan="3">Albedo</th><th rowspan="2">Roughness<br />MSE&thinsp;&darr;</th></tr>
+                <tr><th>PSNR&thinsp;&uarr;</th><th>SSIM&thinsp;&uarr;</th><th>LPIPS&thinsp;&darr;</th><th>PSNR&thinsp;&uarr;</th><th>SSIM&thinsp;&uarr;</th><th>LPIPS&thinsp;&darr;</th><th>PSNR&thinsp;&uarr;</th><th>SSIM&thinsp;&uarr;</th><th>LPIPS&thinsp;&darr;</th><th>PSNR&thinsp;&uarr;</th><th>SSIM&thinsp;&uarr;</th><th>LPIPS&thinsp;&darr;</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">IRIS</th><td>20.01</td><td>0.68</td><td>0.36</td><td>11.29</td><td>0.43</td><td>0.52</td><td class="is-best">22.89</td><td class="is-best">0.87</td><td class="is-best">0.18</td><td>14.51</td><td class="is-second">0.77</td><td class="is-second">0.23</td><td class="is-second">0.096</td><td>60.0</td></tr>
+                <tr><th scope="row">GS-ID</th><td>19.47</td><td>0.75</td><td>0.25</td><td class="is-second">17.67</td><td class="is-second">0.73</td><td>0.31</td><td>18.26</td><td>0.78</td><td>0.21</td><td>15.04</td><td>0.76</td><td>0.26</td><td>0.124</td><td class="is-second">55.0</td></tr>
+                <tr><th scope="row">IRGS</th><td>21.22</td><td>0.80</td><td>0.23</td><td>11.78</td><td>0.66</td><td>0.37</td><td>22.27</td><td>0.82</td><td>0.20</td><td>11.39</td><td>0.67</td><td>0.31</td><td>0.149</td><td class="is-best">50.0</td></tr>
+                <tr><th scope="row">NeILF++</th><td>20.95</td><td>0.79</td><td class="is-second">0.15</td><td>14.95</td><td>0.66</td><td class="is-second">0.28</td><td>18.05</td><td>0.73</td><td>0.26</td><td>12.08</td><td>0.70</td><td>0.29</td><td>0.163</td><td>180.0</td></tr>
+                <tr><th scope="row">EAG-PT</th><td class="is-second">21.34</td><td class="is-second">0.82</td><td>0.32</td><td>9.83</td><td>0.71</td><td>0.44</td><td>21.37</td><td>0.79</td><td>0.49</td><td class="is-second">16.18</td><td>0.71</td><td>0.42</td><td>&ndash;</td><td>165.0</td></tr>
+                <tr><th scope="row">SGS-Intrinsic</th><td>18.79</td><td>0.76</td><td>0.35</td><td>11.02</td><td>0.69</td><td>0.38</td><td>18.47</td><td>0.69</td><td>0.45</td><td>12.93</td><td>0.76</td><td>0.26</td><td>0.153</td><td class="is-best">50.0</td></tr>
+                <tr class="is-ours"><th scope="row"><strong>AEGIR (Ours)</strong></th><td class="is-best">21.50</td><td class="is-best">0.83</td><td class="is-best">0.12</td><td class="is-best">20.55</td><td class="is-best">0.78</td><td class="is-best">0.19</td><td class="is-second">22.53</td><td class="is-second">0.86</td><td class="is-second">0.19</td><td class="is-best">17.33</td><td class="is-best">0.80</td><td class="is-best">0.21</td><td class="is-best">0.092</td><td class="is-second">55.0</td></tr>
+              </tbody>
+            </table>
           </div>
-          <figcaption>
-            Qualitative intrinsic decomposition and novel-view synthesis on FIPT Real Classroom, FIPT Real Conferenceroom, FIPT Synthetic Livingroom, Replica Room 0, and Replica Office 4. Rows show render, albedo, roughness, and metallic outputs. N/A marks properties not produced by a method.
-          </figcaption>
-        </figure>
-      </section>
-
-      <section id="applications">
-        <h2>Scene Editing Applications</h2>
-        <p>
-          Because illumination is represented as editable geometric emitters, <strong>AEGIR</strong> supports controlled relighting
-          and plausible virtual object insertion under local indoor lighting.
+        </div>
+        <p class="proj-after-table">
+          AEGIR achieves the best or tied-best held-out view re-rendering performance across ScanNet++, Replica, and FIPT-Real in PSNR, SSIM, and LPIPS.
+          Our method takes 55 minutes including geometry initialization, approximately three times faster than NeILF++ and comparable to other baselines.
         </p>
-        <h3 class="figure-group-title">Render, Relight, and Insertion Demos</h3>
-        <figure class="paper-figure gallery-figure">
-          <div class="paper-gallery">
-            <figure>
-              <img src="../../assets/images/projects/aegir/demos/bedroom-render.png" alt="AEGIR bedroom render" />
-              <figcaption>Bedroom render</figcaption>
-            </figure>
-            <figure>
-              <img src="../../assets/images/projects/aegir/demos/bedroom-relight.png" alt="AEGIR bedroom relighting" />
-              <figcaption>Bedroom relighting</figcaption>
-            </figure>
-            <figure>
-              <img src="../../assets/images/projects/aegir/demos/bedroom-insertion.png" alt="AEGIR bedroom virtual object insertion" />
-              <figcaption>Bedroom insertion</figcaption>
-            </figure>
-            <figure>
-              <img src="../../assets/images/projects/aegir/demos/livingroom-render.png" alt="AEGIR Livingroom render" />
-              <figcaption>Livingroom render</figcaption>
-            </figure>
-            <figure>
-              <img src="../../assets/images/projects/aegir/demos/livingroom-relight.png" alt="AEGIR Livingroom relighting" />
-              <figcaption>Livingroom relighting</figcaption>
-            </figure>
-            <figure>
-              <img src="../../assets/images/projects/aegir/demos/livingroom-insertion.png" alt="AEGIR Livingroom object insertion" />
-              <figcaption>Livingroom insertion</figcaption>
-            </figure>
-            <figure>
-              <img src="../../assets/images/projects/aegir/demos/office2-render.png" alt="AEGIR Office 4 render" />
-              <figcaption>Office 4 render</figcaption>
-            </figure>
-            <figure>
-              <img src="../../assets/images/projects/aegir/demos/office2-relight.png" alt="AEGIR Office 4 relighting" />
-              <figcaption>Office 4 relighting</figcaption>
-            </figure>
-            <figure>
-              <img src="../../assets/images/projects/aegir/demos/office2-insertion.png" alt="AEGIR Office 4 virtual object insertion" />
-              <figcaption>Office 4 insertion</figcaption>
-            </figure>
+        <div class="proj-table-card">
+          <p class="proj-table-caption"><strong>Quantitative evaluation on real-world datasets.</strong> Best per column is bold, second-best is underlined.</p>
+          <div class="proj-table-scroll">
+            <table class="proj-table">
+              <thead>
+                <tr><th rowspan="2" scope="col">Method</th><th colspan="3" scope="colgroup">ScanNet++</th><th colspan="3" scope="colgroup">Replica</th><th colspan="3" scope="colgroup">FIPT-Real</th><th rowspan="2" scope="col">Time (min)</th></tr>
+                <tr><th>PSNR&thinsp;&uarr;</th><th>SSIM&thinsp;&uarr;</th><th>LPIPS&thinsp;&darr;</th><th>PSNR&thinsp;&uarr;</th><th>SSIM&thinsp;&uarr;</th><th>LPIPS&thinsp;&darr;</th><th>PSNR&thinsp;&uarr;</th><th>SSIM&thinsp;&uarr;</th><th>LPIPS&thinsp;&darr;</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">IRIS</th><td>15.22</td><td>0.80</td><td>0.23</td><td>17.41</td><td>0.75</td><td>0.27</td><td class="is-second">21.96</td><td class="is-second">0.84</td><td class="is-best">0.19</td><td>60.0</td></tr>
+                <tr><th scope="row">GS-ID</th><td class="is-second">18.02</td><td class="is-second">0.82</td><td class="is-second">0.21</td><td>17.05</td><td>0.73</td><td>0.29</td><td>20.31</td><td>0.82</td><td class="is-second">0.21</td><td class="is-second">55.0</td></tr>
+                <tr><th scope="row">IRGS</th><td>17.48</td><td class="is-second">0.82</td><td>0.39</td><td>13.64</td><td>0.63</td><td>0.34</td><td>21.23</td><td>0.81</td><td>0.26</td><td class="is-best">50.0</td></tr>
+                <tr><th scope="row">NeILF++</th><td>17.54</td><td class="is-best">0.83</td><td>0.22</td><td class="is-second">17.79</td><td class="is-second">0.77</td><td class="is-second">0.25</td><td>20.67</td><td>0.82</td><td class="is-second">0.21</td><td>180.0</td></tr>
+                <tr><th scope="row">EAG-PT</th><td>16.34</td><td>0.80</td><td>0.31</td><td>16.91</td><td>0.71</td><td>0.27</td><td>21.87</td><td>0.82</td><td>0.23</td><td>165.0</td></tr>
+                <tr><th scope="row">SGS-Intrinsic</th><td>15.96</td><td>0.79</td><td>0.32</td><td>13.82</td><td>0.65</td><td>0.34</td><td>19.76</td><td>0.79</td><td>0.24</td><td class="is-best">50.0</td></tr>
+                <tr class="is-ours"><th scope="row"><strong>AEGIR (Ours)</strong></th><td class="is-best">18.55</td><td class="is-best">0.83</td><td class="is-best">0.20</td><td class="is-best">17.93</td><td class="is-best">0.78</td><td class="is-best">0.22</td><td class="is-best">22.07</td><td class="is-best">0.85</td><td class="is-best">0.19</td><td class="is-second">55.0</td></tr>
+              </tbody>
+            </table>
           </div>
+        </div>
+        <figure class="paper-figure table-figure proj-breakout">
+          <div class="intrinsic-comparisons" data-scene-tabs aria-label="Comparison scenes">
+                      <article data-scene="ai_001_004" data-group="Hypersim">
+                        <h4>Hypersim ai_001_004</h4>
+                        <div class="matrix-scroll">
+                          <table class="intrinsic-table proj-intrinsic-table">
+                            <thead>
+                              <tr><th scope="col"><span class="sr-only">Map</span></th><th scope="col">Reference</th><th scope="col"><strong>AEGIR (Ours)</strong></th><th scope="col">EAG-PT</th><th scope="col">SGS-Intrinsic</th><th scope="col">GS-ID</th><th scope="col">IRGS</th><th scope="col">IRIS</th><th scope="col">NeILF++</th></tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <th scope="row">Render</th>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_001_004/ref-rgb.jpg" alt="Hypersim ai_001_004 Reference render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_001_004/aegir-rgb.jpg" alt="Hypersim ai_001_004 AEGIR (Ours) render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_001_004/eagpt-rgb.jpg" alt="Hypersim ai_001_004 EAG-PT render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_001_004/sgs-rgb.jpg" alt="Hypersim ai_001_004 SGS-Intrinsic render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_001_004/gsid-rgb.jpg" alt="Hypersim ai_001_004 GS-ID render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_001_004/irgs-rgb.jpg" alt="Hypersim ai_001_004 IRGS render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_001_004/iris-rgb.jpg" alt="Hypersim ai_001_004 IRIS render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_001_004/neilfpp-rgb.jpg" alt="Hypersim ai_001_004 NeILF++ render" loading="lazy" /></figure></td>
+                              </tr>
+                              <tr>
+                                <th scope="row">Albedo</th>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_001_004/ref-albedo.jpg" alt="Hypersim ai_001_004 Reference albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_001_004/aegir-albedo.jpg" alt="Hypersim ai_001_004 AEGIR (Ours) albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_001_004/eagpt-albedo.jpg" alt="Hypersim ai_001_004 EAG-PT albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_001_004/sgs-albedo.jpg" alt="Hypersim ai_001_004 SGS-Intrinsic albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_001_004/gsid-albedo.jpg" alt="Hypersim ai_001_004 GS-ID albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_001_004/irgs-albedo.jpg" alt="Hypersim ai_001_004 IRGS albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_001_004/iris-albedo.jpg" alt="Hypersim ai_001_004 IRIS albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_001_004/neilfpp-albedo.jpg" alt="Hypersim ai_001_004 NeILF++ albedo" loading="lazy" /></figure></td>
+                              </tr>
+                              <tr>
+                                <th scope="row">Roughness</th>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_001_004/aegir-rough.jpg" alt="Hypersim ai_001_004 AEGIR (Ours) roughness" loading="lazy" /></figure></td>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_001_004/sgs-rough.jpg" alt="Hypersim ai_001_004 SGS-Intrinsic roughness" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_001_004/gsid-rough.jpg" alt="Hypersim ai_001_004 GS-ID roughness" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_001_004/irgs-rough.jpg" alt="Hypersim ai_001_004 IRGS roughness" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_001_004/iris-rough.jpg" alt="Hypersim ai_001_004 IRIS roughness" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_001_004/neilfpp-rough.jpg" alt="Hypersim ai_001_004 NeILF++ roughness" loading="lazy" /></figure></td>
+                              </tr>
+                              <tr>
+                                <th scope="row">Metallic</th>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_001_004/aegir-metal.jpg" alt="Hypersim ai_001_004 AEGIR (Ours) metallic" loading="lazy" /></figure></td>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_001_004/sgs-metal.jpg" alt="Hypersim ai_001_004 SGS-Intrinsic metallic" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_001_004/gsid-metal.jpg" alt="Hypersim ai_001_004 GS-ID metallic" loading="lazy" /></figure></td>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_001_004/iris-metal.jpg" alt="Hypersim ai_001_004 IRIS metallic" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_001_004/neilfpp-metal.jpg" alt="Hypersim ai_001_004 NeILF++ metallic" loading="lazy" /></figure></td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </article>
+                      <article data-scene="ai_032_001" data-group="Hypersim">
+                        <h4>Hypersim ai_032_001</h4>
+                        <div class="matrix-scroll">
+                          <table class="intrinsic-table proj-intrinsic-table">
+                            <thead>
+                              <tr><th scope="col"><span class="sr-only">Map</span></th><th scope="col">Reference</th><th scope="col"><strong>AEGIR (Ours)</strong></th><th scope="col">EAG-PT</th><th scope="col">SGS-Intrinsic</th><th scope="col">GS-ID</th><th scope="col">IRGS</th><th scope="col">IRIS</th><th scope="col">NeILF++</th></tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <th scope="row">Render</th>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_032_001/ref-rgb.jpg" alt="Hypersim ai_032_001 Reference render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_032_001/aegir-rgb.jpg" alt="Hypersim ai_032_001 AEGIR (Ours) render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_032_001/eagpt-rgb.jpg" alt="Hypersim ai_032_001 EAG-PT render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_032_001/sgs-rgb.jpg" alt="Hypersim ai_032_001 SGS-Intrinsic render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_032_001/gsid-rgb.jpg" alt="Hypersim ai_032_001 GS-ID render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_032_001/irgs-rgb.jpg" alt="Hypersim ai_032_001 IRGS render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_032_001/iris-rgb.jpg" alt="Hypersim ai_032_001 IRIS render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_032_001/neilfpp-rgb.jpg" alt="Hypersim ai_032_001 NeILF++ render" loading="lazy" /></figure></td>
+                              </tr>
+                              <tr>
+                                <th scope="row">Albedo</th>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_032_001/ref-albedo.jpg" alt="Hypersim ai_032_001 Reference albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_032_001/aegir-albedo.jpg" alt="Hypersim ai_032_001 AEGIR (Ours) albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_032_001/eagpt-albedo.jpg" alt="Hypersim ai_032_001 EAG-PT albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_032_001/sgs-albedo.jpg" alt="Hypersim ai_032_001 SGS-Intrinsic albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_032_001/gsid-albedo.jpg" alt="Hypersim ai_032_001 GS-ID albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_032_001/irgs-albedo.jpg" alt="Hypersim ai_032_001 IRGS albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_032_001/iris-albedo.jpg" alt="Hypersim ai_032_001 IRIS albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_032_001/neilfpp-albedo.jpg" alt="Hypersim ai_032_001 NeILF++ albedo" loading="lazy" /></figure></td>
+                              </tr>
+                              <tr>
+                                <th scope="row">Roughness</th>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_032_001/aegir-rough.jpg" alt="Hypersim ai_032_001 AEGIR (Ours) roughness" loading="lazy" /></figure></td>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_032_001/sgs-rough.jpg" alt="Hypersim ai_032_001 SGS-Intrinsic roughness" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_032_001/gsid-rough.jpg" alt="Hypersim ai_032_001 GS-ID roughness" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_032_001/irgs-rough.jpg" alt="Hypersim ai_032_001 IRGS roughness" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_032_001/iris-rough.jpg" alt="Hypersim ai_032_001 IRIS roughness" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_032_001/neilfpp-rough.jpg" alt="Hypersim ai_032_001 NeILF++ roughness" loading="lazy" /></figure></td>
+                              </tr>
+                              <tr>
+                                <th scope="row">Metallic</th>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_032_001/aegir-metal.jpg" alt="Hypersim ai_032_001 AEGIR (Ours) metallic" loading="lazy" /></figure></td>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_032_001/sgs-metal.jpg" alt="Hypersim ai_032_001 SGS-Intrinsic metallic" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_032_001/gsid-metal.jpg" alt="Hypersim ai_032_001 GS-ID metallic" loading="lazy" /></figure></td>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_032_001/iris-metal.jpg" alt="Hypersim ai_032_001 IRIS metallic" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/ai_032_001/neilfpp-metal.jpg" alt="Hypersim ai_032_001 NeILF++ metallic" loading="lazy" /></figure></td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </article>
+                      <article data-scene="bedroom" data-group="FIPT-Synthetic">
+                        <h4>FIPT-Synthetic bedroom</h4>
+                        <div class="matrix-scroll">
+                          <table class="intrinsic-table proj-intrinsic-table">
+                            <thead>
+                              <tr><th scope="col"><span class="sr-only">Map</span></th><th scope="col">Reference</th><th scope="col"><strong>AEGIR (Ours)</strong></th><th scope="col">EAG-PT</th><th scope="col">SGS-Intrinsic</th><th scope="col">GS-ID</th><th scope="col">IRGS</th><th scope="col">IRIS</th><th scope="col">NeILF++</th></tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <th scope="row">Render</th>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/bedroom/ref-rgb.jpg" alt="FIPT-Synthetic Bedroom Reference render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/bedroom/aegir-rgb.jpg" alt="FIPT-Synthetic Bedroom AEGIR (Ours) render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/bedroom/eagpt-rgb.jpg" alt="FIPT-Synthetic Bedroom EAG-PT render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/bedroom/sgs-rgb.jpg" alt="FIPT-Synthetic Bedroom SGS-Intrinsic render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/bedroom/gsid-rgb.jpg" alt="FIPT-Synthetic Bedroom GS-ID render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/bedroom/irgs-rgb.jpg" alt="FIPT-Synthetic Bedroom IRGS render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/bedroom/iris-rgb.jpg" alt="FIPT-Synthetic Bedroom IRIS render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/bedroom/neilfpp-rgb.jpg" alt="FIPT-Synthetic Bedroom NeILF++ render" loading="lazy" /></figure></td>
+                              </tr>
+                              <tr>
+                                <th scope="row">Albedo</th>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/bedroom/ref-albedo.jpg" alt="FIPT-Synthetic Bedroom Reference albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/bedroom/aegir-albedo.jpg" alt="FIPT-Synthetic Bedroom AEGIR (Ours) albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/bedroom/eagpt-albedo.jpg" alt="FIPT-Synthetic Bedroom EAG-PT albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/bedroom/sgs-albedo.jpg" alt="FIPT-Synthetic Bedroom SGS-Intrinsic albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/bedroom/gsid-albedo.jpg" alt="FIPT-Synthetic Bedroom GS-ID albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/bedroom/irgs-albedo.jpg" alt="FIPT-Synthetic Bedroom IRGS albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/bedroom/iris-albedo.jpg" alt="FIPT-Synthetic Bedroom IRIS albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/bedroom/neilfpp-albedo.jpg" alt="FIPT-Synthetic Bedroom NeILF++ albedo" loading="lazy" /></figure></td>
+                              </tr>
+                              <tr>
+                                <th scope="row">Roughness</th>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/bedroom/ref-rough.jpg" alt="FIPT-Synthetic Bedroom Reference roughness" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/bedroom/aegir-rough.jpg" alt="FIPT-Synthetic Bedroom AEGIR (Ours) roughness" loading="lazy" /></figure></td>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/bedroom/sgs-rough.jpg" alt="FIPT-Synthetic Bedroom SGS-Intrinsic roughness" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/bedroom/gsid-rough.jpg" alt="FIPT-Synthetic Bedroom GS-ID roughness" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/bedroom/irgs-rough.jpg" alt="FIPT-Synthetic Bedroom IRGS roughness" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/bedroom/iris-rough.jpg" alt="FIPT-Synthetic Bedroom IRIS roughness" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/bedroom/neilfpp-rough.jpg" alt="FIPT-Synthetic Bedroom NeILF++ roughness" loading="lazy" /></figure></td>
+                              </tr>
+                              <tr>
+                                <th scope="row">Metallic</th>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/bedroom/aegir-metal.jpg" alt="FIPT-Synthetic Bedroom AEGIR (Ours) metallic" loading="lazy" /></figure></td>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/bedroom/sgs-metal.jpg" alt="FIPT-Synthetic Bedroom SGS-Intrinsic metallic" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/bedroom/gsid-metal.jpg" alt="FIPT-Synthetic Bedroom GS-ID metallic" loading="lazy" /></figure></td>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/bedroom/iris-metal.jpg" alt="FIPT-Synthetic Bedroom IRIS metallic" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/bedroom/neilfpp-metal.jpg" alt="FIPT-Synthetic Bedroom NeILF++ metallic" loading="lazy" /></figure></td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </article>
+                      <article data-scene="livingroom" data-group="FIPT-Synthetic">
+                        <h4>FIPT-Synthetic livingroom</h4>
+                        <div class="matrix-scroll">
+                          <table class="intrinsic-table proj-intrinsic-table">
+                            <thead>
+                              <tr><th scope="col"><span class="sr-only">Map</span></th><th scope="col">Reference</th><th scope="col"><strong>AEGIR (Ours)</strong></th><th scope="col">EAG-PT</th><th scope="col">SGS-Intrinsic</th><th scope="col">GS-ID</th><th scope="col">IRGS</th><th scope="col">IRIS</th><th scope="col">NeILF++</th></tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <th scope="row">Render</th>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/livingroom/ref-rgb.jpg" alt="FIPT-Synthetic Livingroom Reference render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/livingroom/aegir-rgb.jpg" alt="FIPT-Synthetic Livingroom AEGIR (Ours) render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/livingroom/eagpt-rgb.jpg" alt="FIPT-Synthetic Livingroom EAG-PT render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/livingroom/sgs-rgb.jpg" alt="FIPT-Synthetic Livingroom SGS-Intrinsic render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/livingroom/gsid-rgb.jpg" alt="FIPT-Synthetic Livingroom GS-ID render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/livingroom/irgs-rgb.jpg" alt="FIPT-Synthetic Livingroom IRGS render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/livingroom/iris-rgb.jpg" alt="FIPT-Synthetic Livingroom IRIS render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/livingroom/neilfpp-rgb.jpg" alt="FIPT-Synthetic Livingroom NeILF++ render" loading="lazy" /></figure></td>
+                              </tr>
+                              <tr>
+                                <th scope="row">Albedo</th>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/livingroom/ref-albedo.jpg" alt="FIPT-Synthetic Livingroom Reference albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/livingroom/aegir-albedo.jpg" alt="FIPT-Synthetic Livingroom AEGIR (Ours) albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/livingroom/eagpt-albedo.jpg" alt="FIPT-Synthetic Livingroom EAG-PT albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/livingroom/sgs-albedo.jpg" alt="FIPT-Synthetic Livingroom SGS-Intrinsic albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/livingroom/gsid-albedo.jpg" alt="FIPT-Synthetic Livingroom GS-ID albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/livingroom/irgs-albedo.jpg" alt="FIPT-Synthetic Livingroom IRGS albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/livingroom/iris-albedo.jpg" alt="FIPT-Synthetic Livingroom IRIS albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/livingroom/neilfpp-albedo.jpg" alt="FIPT-Synthetic Livingroom NeILF++ albedo" loading="lazy" /></figure></td>
+                              </tr>
+                              <tr>
+                                <th scope="row">Roughness</th>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/livingroom/ref-rough.jpg" alt="FIPT-Synthetic Livingroom Reference roughness" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/livingroom/aegir-rough.jpg" alt="FIPT-Synthetic Livingroom AEGIR (Ours) roughness" loading="lazy" /></figure></td>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/livingroom/sgs-rough.jpg" alt="FIPT-Synthetic Livingroom SGS-Intrinsic roughness" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/livingroom/gsid-rough.jpg" alt="FIPT-Synthetic Livingroom GS-ID roughness" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/livingroom/irgs-rough.jpg" alt="FIPT-Synthetic Livingroom IRGS roughness" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/livingroom/iris-rough.jpg" alt="FIPT-Synthetic Livingroom IRIS roughness" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/livingroom/neilfpp-rough.jpg" alt="FIPT-Synthetic Livingroom NeILF++ roughness" loading="lazy" /></figure></td>
+                              </tr>
+                              <tr>
+                                <th scope="row">Metallic</th>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/livingroom/aegir-metal.jpg" alt="FIPT-Synthetic Livingroom AEGIR (Ours) metallic" loading="lazy" /></figure></td>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/livingroom/sgs-metal.jpg" alt="FIPT-Synthetic Livingroom SGS-Intrinsic metallic" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/livingroom/gsid-metal.jpg" alt="FIPT-Synthetic Livingroom GS-ID metallic" loading="lazy" /></figure></td>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/livingroom/iris-metal.jpg" alt="FIPT-Synthetic Livingroom IRIS metallic" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/livingroom/neilfpp-metal.jpg" alt="FIPT-Synthetic Livingroom NeILF++ metallic" loading="lazy" /></figure></td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </article>
+                      <article data-scene="classroom" data-group="FIPT-Real">
+                        <h4>FIPT-Real classroom</h4>
+                        <div class="matrix-scroll">
+                          <table class="intrinsic-table proj-intrinsic-table">
+                            <thead>
+                              <tr><th scope="col"><span class="sr-only">Map</span></th><th scope="col">Reference</th><th scope="col"><strong>AEGIR (Ours)</strong></th><th scope="col">EAG-PT</th><th scope="col">SGS-Intrinsic</th><th scope="col">GS-ID</th><th scope="col">IRGS</th><th scope="col">IRIS</th><th scope="col">NeILF++</th></tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <th scope="row">Render</th>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/classroom/ref-rgb.jpg" alt="FIPT-Real Classroom Reference render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/classroom/aegir-rgb.jpg" alt="FIPT-Real Classroom AEGIR (Ours) render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/classroom/eagpt-rgb.jpg" alt="FIPT-Real Classroom EAG-PT render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/classroom/sgs-rgb.jpg" alt="FIPT-Real Classroom SGS-Intrinsic render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/classroom/gsid-rgb.jpg" alt="FIPT-Real Classroom GS-ID render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/classroom/irgs-rgb.jpg" alt="FIPT-Real Classroom IRGS render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/classroom/iris-rgb.jpg" alt="FIPT-Real Classroom IRIS render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/classroom/neilfpp-rgb.jpg" alt="FIPT-Real Classroom NeILF++ render" loading="lazy" /></figure></td>
+                              </tr>
+                              <tr>
+                                <th scope="row">Albedo</th>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/classroom/aegir-albedo.jpg" alt="FIPT-Real Classroom AEGIR (Ours) albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/classroom/eagpt-albedo.jpg" alt="FIPT-Real Classroom EAG-PT albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/classroom/sgs-albedo.jpg" alt="FIPT-Real Classroom SGS-Intrinsic albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/classroom/gsid-albedo.jpg" alt="FIPT-Real Classroom GS-ID albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/classroom/irgs-albedo.jpg" alt="FIPT-Real Classroom IRGS albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/classroom/iris-albedo.jpg" alt="FIPT-Real Classroom IRIS albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/classroom/neilfpp-albedo.jpg" alt="FIPT-Real Classroom NeILF++ albedo" loading="lazy" /></figure></td>
+                              </tr>
+                              <tr>
+                                <th scope="row">Roughness</th>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/classroom/aegir-rough.jpg" alt="FIPT-Real Classroom AEGIR (Ours) roughness" loading="lazy" /></figure></td>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/classroom/sgs-rough.jpg" alt="FIPT-Real Classroom SGS-Intrinsic roughness" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/classroom/gsid-rough.jpg" alt="FIPT-Real Classroom GS-ID roughness" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/classroom/irgs-rough.jpg" alt="FIPT-Real Classroom IRGS roughness" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/classroom/iris-rough.jpg" alt="FIPT-Real Classroom IRIS roughness" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/classroom/neilfpp-rough.jpg" alt="FIPT-Real Classroom NeILF++ roughness" loading="lazy" /></figure></td>
+                              </tr>
+                              <tr>
+                                <th scope="row">Metallic</th>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/classroom/aegir-metal.jpg" alt="FIPT-Real Classroom AEGIR (Ours) metallic" loading="lazy" /></figure></td>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/classroom/sgs-metal.jpg" alt="FIPT-Real Classroom SGS-Intrinsic metallic" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/classroom/gsid-metal.jpg" alt="FIPT-Real Classroom GS-ID metallic" loading="lazy" /></figure></td>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/classroom/iris-metal.jpg" alt="FIPT-Real Classroom IRIS metallic" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/classroom/neilfpp-metal.jpg" alt="FIPT-Real Classroom NeILF++ metallic" loading="lazy" /></figure></td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </article>
+                      <article data-scene="conference room" data-group="FIPT-Real">
+                        <h4>FIPT-Real conference room</h4>
+                        <div class="matrix-scroll">
+                          <table class="intrinsic-table proj-intrinsic-table">
+                            <thead>
+                              <tr><th scope="col"><span class="sr-only">Map</span></th><th scope="col">Reference</th><th scope="col"><strong>AEGIR (Ours)</strong></th><th scope="col">EAG-PT</th><th scope="col">SGS-Intrinsic</th><th scope="col">GS-ID</th><th scope="col">IRGS</th><th scope="col">IRIS</th><th scope="col">NeILF++</th></tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <th scope="row">Render</th>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/conferenceroom/ref-rgb.jpg" alt="FIPT-Real Conference Room Reference render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/conferenceroom/aegir-rgb.jpg" alt="FIPT-Real Conference Room AEGIR (Ours) render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/conferenceroom/eagpt-rgb.jpg" alt="FIPT-Real Conference Room EAG-PT render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/conferenceroom/sgs-rgb.jpg" alt="FIPT-Real Conference Room SGS-Intrinsic render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/conferenceroom/gsid-rgb.jpg" alt="FIPT-Real Conference Room GS-ID render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/conferenceroom/irgs-rgb.jpg" alt="FIPT-Real Conference Room IRGS render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/conferenceroom/iris-rgb.jpg" alt="FIPT-Real Conference Room IRIS render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/conferenceroom/neilfpp-rgb.jpg" alt="FIPT-Real Conference Room NeILF++ render" loading="lazy" /></figure></td>
+                              </tr>
+                              <tr>
+                                <th scope="row">Albedo</th>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/conferenceroom/aegir-albedo.jpg" alt="FIPT-Real Conference Room AEGIR (Ours) albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/conferenceroom/eagpt-albedo.jpg" alt="FIPT-Real Conference Room EAG-PT albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/conferenceroom/sgs-albedo.jpg" alt="FIPT-Real Conference Room SGS-Intrinsic albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/conferenceroom/gsid-albedo.jpg" alt="FIPT-Real Conference Room GS-ID albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/conferenceroom/irgs-albedo.jpg" alt="FIPT-Real Conference Room IRGS albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/conferenceroom/iris-albedo.jpg" alt="FIPT-Real Conference Room IRIS albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/conferenceroom/neilfpp-albedo.jpg" alt="FIPT-Real Conference Room NeILF++ albedo" loading="lazy" /></figure></td>
+                              </tr>
+                              <tr>
+                                <th scope="row">Roughness</th>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/conferenceroom/aegir-rough.jpg" alt="FIPT-Real Conference Room AEGIR (Ours) roughness" loading="lazy" /></figure></td>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/conferenceroom/sgs-rough.jpg" alt="FIPT-Real Conference Room SGS-Intrinsic roughness" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/conferenceroom/gsid-rough.jpg" alt="FIPT-Real Conference Room GS-ID roughness" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/conferenceroom/irgs-rough.jpg" alt="FIPT-Real Conference Room IRGS roughness" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/conferenceroom/iris-rough.jpg" alt="FIPT-Real Conference Room IRIS roughness" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/conferenceroom/neilfpp-rough.jpg" alt="FIPT-Real Conference Room NeILF++ roughness" loading="lazy" /></figure></td>
+                              </tr>
+                              <tr>
+                                <th scope="row">Metallic</th>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/conferenceroom/aegir-metal.jpg" alt="FIPT-Real Conference Room AEGIR (Ours) metallic" loading="lazy" /></figure></td>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/conferenceroom/sgs-metal.jpg" alt="FIPT-Real Conference Room SGS-Intrinsic metallic" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/conferenceroom/gsid-metal.jpg" alt="FIPT-Real Conference Room GS-ID metallic" loading="lazy" /></figure></td>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/conferenceroom/iris-metal.jpg" alt="FIPT-Real Conference Room IRIS metallic" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/conferenceroom/neilfpp-metal.jpg" alt="FIPT-Real Conference Room NeILF++ metallic" loading="lazy" /></figure></td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </article>
+                      <article data-scene="room0" data-group="Replica">
+                        <h4>Replica room0</h4>
+                        <div class="matrix-scroll">
+                          <table class="intrinsic-table proj-intrinsic-table">
+                            <thead>
+                              <tr><th scope="col"><span class="sr-only">Map</span></th><th scope="col">Reference</th><th scope="col"><strong>AEGIR (Ours)</strong></th><th scope="col">EAG-PT</th><th scope="col">SGS-Intrinsic</th><th scope="col">GS-ID</th><th scope="col">IRGS</th><th scope="col">IRIS</th><th scope="col">NeILF++</th></tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <th scope="row">Render</th>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/room0/ref-rgb.jpg" alt="Replica Room 0 Reference render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/room0/aegir-rgb.jpg" alt="Replica Room 0 AEGIR (Ours) render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/room0/eagpt-rgb.jpg" alt="Replica Room 0 EAG-PT render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/room0/sgs-rgb.jpg" alt="Replica Room 0 SGS-Intrinsic render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/room0/gsid-rgb.jpg" alt="Replica Room 0 GS-ID render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/room0/irgs-rgb.jpg" alt="Replica Room 0 IRGS render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/room0/iris-rgb.jpg" alt="Replica Room 0 IRIS render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/room0/neilfpp-rgb.jpg" alt="Replica Room 0 NeILF++ render" loading="lazy" /></figure></td>
+                              </tr>
+                              <tr>
+                                <th scope="row">Albedo</th>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/room0/aegir-albedo.jpg" alt="Replica Room 0 AEGIR (Ours) albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/room0/eagpt-albedo.jpg" alt="Replica Room 0 EAG-PT albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/room0/sgs-albedo.jpg" alt="Replica Room 0 SGS-Intrinsic albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/room0/gsid-albedo.jpg" alt="Replica Room 0 GS-ID albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/room0/irgs-albedo.jpg" alt="Replica Room 0 IRGS albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/room0/iris-albedo.jpg" alt="Replica Room 0 IRIS albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/room0/neilfpp-albedo.jpg" alt="Replica Room 0 NeILF++ albedo" loading="lazy" /></figure></td>
+                              </tr>
+                              <tr>
+                                <th scope="row">Roughness</th>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/room0/aegir-rough.jpg" alt="Replica Room 0 AEGIR (Ours) roughness" loading="lazy" /></figure></td>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/room0/sgs-rough.jpg" alt="Replica Room 0 SGS-Intrinsic roughness" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/room0/gsid-rough.jpg" alt="Replica Room 0 GS-ID roughness" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/room0/irgs-rough.jpg" alt="Replica Room 0 IRGS roughness" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/room0/iris-rough.jpg" alt="Replica Room 0 IRIS roughness" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/room0/neilfpp-rough.jpg" alt="Replica Room 0 NeILF++ roughness" loading="lazy" /></figure></td>
+                              </tr>
+                              <tr>
+                                <th scope="row">Metallic</th>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/room0/aegir-metal.jpg" alt="Replica Room 0 AEGIR (Ours) metallic" loading="lazy" /></figure></td>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/room0/sgs-metal.jpg" alt="Replica Room 0 SGS-Intrinsic metallic" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/room0/gsid-metal.jpg" alt="Replica Room 0 GS-ID metallic" loading="lazy" /></figure></td>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/room0/iris-metal.jpg" alt="Replica Room 0 IRIS metallic" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/room0/neilfpp-metal.jpg" alt="Replica Room 0 NeILF++ metallic" loading="lazy" /></figure></td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </article>
+                      <article data-scene="office4" data-group="Replica">
+                        <h4>Replica office4</h4>
+                        <div class="matrix-scroll">
+                          <table class="intrinsic-table proj-intrinsic-table">
+                            <thead>
+                              <tr><th scope="col"><span class="sr-only">Map</span></th><th scope="col">Reference</th><th scope="col"><strong>AEGIR (Ours)</strong></th><th scope="col">EAG-PT</th><th scope="col">SGS-Intrinsic</th><th scope="col">GS-ID</th><th scope="col">IRGS</th><th scope="col">IRIS</th><th scope="col">NeILF++</th></tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <th scope="row">Render</th>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/office4/ref-rgb.jpg" alt="Replica Office 4 Reference render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/office4/aegir-rgb.jpg" alt="Replica Office 4 AEGIR (Ours) render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/office4/eagpt-rgb.jpg" alt="Replica Office 4 EAG-PT render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/office4/sgs-rgb.jpg" alt="Replica Office 4 SGS-Intrinsic render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/office4/gsid-rgb.jpg" alt="Replica Office 4 GS-ID render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/office4/irgs-rgb.jpg" alt="Replica Office 4 IRGS render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/office4/iris-rgb.jpg" alt="Replica Office 4 IRIS render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/office4/neilfpp-rgb.jpg" alt="Replica Office 4 NeILF++ render" loading="lazy" /></figure></td>
+                              </tr>
+                              <tr>
+                                <th scope="row">Albedo</th>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/office4/aegir-albedo.jpg" alt="Replica Office 4 AEGIR (Ours) albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/office4/eagpt-albedo.jpg" alt="Replica Office 4 EAG-PT albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/office4/sgs-albedo.jpg" alt="Replica Office 4 SGS-Intrinsic albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/office4/gsid-albedo.jpg" alt="Replica Office 4 GS-ID albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/office4/irgs-albedo.jpg" alt="Replica Office 4 IRGS albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/office4/iris-albedo.jpg" alt="Replica Office 4 IRIS albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/office4/neilfpp-albedo.jpg" alt="Replica Office 4 NeILF++ albedo" loading="lazy" /></figure></td>
+                              </tr>
+                              <tr>
+                                <th scope="row">Roughness</th>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/office4/aegir-rough.jpg" alt="Replica Office 4 AEGIR (Ours) roughness" loading="lazy" /></figure></td>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/office4/sgs-rough.jpg" alt="Replica Office 4 SGS-Intrinsic roughness" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/office4/gsid-rough.jpg" alt="Replica Office 4 GS-ID roughness" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/office4/irgs-rough.jpg" alt="Replica Office 4 IRGS roughness" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/office4/iris-rough.jpg" alt="Replica Office 4 IRIS roughness" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/office4/neilfpp-rough.jpg" alt="Replica Office 4 NeILF++ roughness" loading="lazy" /></figure></td>
+                              </tr>
+                              <tr>
+                                <th scope="row">Metallic</th>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/office4/aegir-metal.jpg" alt="Replica Office 4 AEGIR (Ours) metallic" loading="lazy" /></figure></td>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/office4/sgs-metal.jpg" alt="Replica Office 4 SGS-Intrinsic metallic" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/office4/gsid-metal.jpg" alt="Replica Office 4 GS-ID metallic" loading="lazy" /></figure></td>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/office4/iris-metal.jpg" alt="Replica Office 4 IRIS metallic" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/office4/neilfpp-metal.jpg" alt="Replica Office 4 NeILF++ metallic" loading="lazy" /></figure></td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </article>
+                      <article data-scene="8b5caf3398" data-group="ScanNet++">
+                        <h4>ScanNet++ 8b5caf3398</h4>
+                        <div class="matrix-scroll">
+                          <table class="intrinsic-table proj-intrinsic-table">
+                            <thead>
+                              <tr><th scope="col"><span class="sr-only">Map</span></th><th scope="col">Reference</th><th scope="col"><strong>AEGIR (Ours)</strong></th><th scope="col">EAG-PT</th><th scope="col">SGS-Intrinsic</th><th scope="col">GS-ID</th><th scope="col">IRGS</th><th scope="col">IRIS</th><th scope="col">NeILF++</th></tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <th scope="row">Render</th>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/8b5caf3398/ref-rgb.jpg" alt="ScanNet++ 8b5caf3398 Reference render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/8b5caf3398/aegir-rgb.jpg" alt="ScanNet++ 8b5caf3398 AEGIR (Ours) render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/8b5caf3398/eagpt-rgb.jpg" alt="ScanNet++ 8b5caf3398 EAG-PT render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/8b5caf3398/sgs-rgb.jpg" alt="ScanNet++ 8b5caf3398 SGS-Intrinsic render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/8b5caf3398/gsid-rgb.jpg" alt="ScanNet++ 8b5caf3398 GS-ID render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/8b5caf3398/irgs-rgb.jpg" alt="ScanNet++ 8b5caf3398 IRGS render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/8b5caf3398/iris-rgb.jpg" alt="ScanNet++ 8b5caf3398 IRIS render" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/8b5caf3398/neilfpp-rgb.jpg" alt="ScanNet++ 8b5caf3398 NeILF++ render" loading="lazy" /></figure></td>
+                              </tr>
+                              <tr>
+                                <th scope="row">Albedo</th>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/8b5caf3398/aegir-albedo.jpg" alt="ScanNet++ 8b5caf3398 AEGIR (Ours) albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/8b5caf3398/eagpt-albedo.jpg" alt="ScanNet++ 8b5caf3398 EAG-PT albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/8b5caf3398/sgs-albedo.jpg" alt="ScanNet++ 8b5caf3398 SGS-Intrinsic albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/8b5caf3398/gsid-albedo.jpg" alt="ScanNet++ 8b5caf3398 GS-ID albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/8b5caf3398/irgs-albedo.jpg" alt="ScanNet++ 8b5caf3398 IRGS albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/8b5caf3398/iris-albedo.jpg" alt="ScanNet++ 8b5caf3398 IRIS albedo" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/8b5caf3398/neilfpp-albedo.jpg" alt="ScanNet++ 8b5caf3398 NeILF++ albedo" loading="lazy" /></figure></td>
+                              </tr>
+                              <tr>
+                                <th scope="row">Roughness</th>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/8b5caf3398/aegir-rough.jpg" alt="ScanNet++ 8b5caf3398 AEGIR (Ours) roughness" loading="lazy" /></figure></td>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/8b5caf3398/sgs-rough.jpg" alt="ScanNet++ 8b5caf3398 SGS-Intrinsic roughness" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/8b5caf3398/gsid-rough.jpg" alt="ScanNet++ 8b5caf3398 GS-ID roughness" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/8b5caf3398/irgs-rough.jpg" alt="ScanNet++ 8b5caf3398 IRGS roughness" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/8b5caf3398/iris-rough.jpg" alt="ScanNet++ 8b5caf3398 IRIS roughness" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/8b5caf3398/neilfpp-rough.jpg" alt="ScanNet++ 8b5caf3398 NeILF++ roughness" loading="lazy" /></figure></td>
+                              </tr>
+                              <tr>
+                                <th scope="row">Metallic</th>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/8b5caf3398/aegir-metal.jpg" alt="ScanNet++ 8b5caf3398 AEGIR (Ours) metallic" loading="lazy" /></figure></td>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/8b5caf3398/sgs-metal.jpg" alt="ScanNet++ 8b5caf3398 SGS-Intrinsic metallic" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/8b5caf3398/gsid-metal.jpg" alt="ScanNet++ 8b5caf3398 GS-ID metallic" loading="lazy" /></figure></td>
+                                <td class="na-cell">N/A</td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/8b5caf3398/iris-metal.jpg" alt="ScanNet++ 8b5caf3398 IRIS metallic" loading="lazy" /></figure></td>
+                                <td><figure><img src="../../assets/images/projects/aegir/comparisons/8b5caf3398/neilfpp-metal.jpg" alt="ScanNet++ 8b5caf3398 NeILF++ metallic" loading="lazy" /></figure></td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </article>
+                    </div>
           <figcaption>
-            Scene editing applications across Bedroom, Livingroom, and Office 4.
-          </figcaption>
-        </figure>
-
-        <h3 class="figure-group-title">Interactive Relighting Demos</h3>
-        <figure class="paper-figure gallery-figure video-figure">
-          <div class="demo-video-grid">
-            <figure>
-              <video controls autoplay muted loop playsinline preload="metadata" aria-label="AEGIR bedroom white-light relighting demo">
-                <source src="../../assets/images/projects/aegir/demos/bedroom-white.mp4" type="video/mp4" />
-                Your browser does not support the video tag.
-              </video>
-              <figcaption>FIPT bedroom white area light</figcaption>
-            </figure>
-            <figure>
-              <video controls autoplay muted loop playsinline preload="metadata" aria-label="AEGIR bedroom yellow-light relighting demo">
-                <source src="../../assets/images/projects/aegir/demos/bedroom-yellow.mp4" type="video/mp4" />
-                Your browser does not support the video tag.
-              </video>
-              <figcaption>FIPT bedroom yellow area light</figcaption>
-            </figure>
-            <figure>
-              <video controls autoplay muted loop playsinline preload="metadata" aria-label="AEGIR kitchen white-light relighting demo">
-                <source src="../../assets/images/projects/aegir/demos/kitchen-white.mp4" type="video/mp4" />
-                Your browser does not support the video tag.
-              </video>
-              <figcaption>FIPT kitchen white area light</figcaption>
-            </figure>
-            <figure>
-              <video controls autoplay muted loop playsinline preload="metadata" aria-label="AEGIR purple-light relighting demo">
-                <source src="../../assets/images/projects/aegir/demos/ai_001_004-purple.mp4" type="video/mp4" />
-                Your browser does not support the video tag.
-              </video>
-              <figcaption>Hypersim ai_001_004 purple area light</figcaption>
-            </figure>
-          </div>
-          <figcaption>
-            Interactive relighting demos using <strong>AEGIR</strong> outputs.
+            <strong>Qualitative comparison of held-out view re-rendering and intrinsic decomposition.</strong> Within each scene block, rows show the final render, albedo, roughness, and metallic maps. &ldquo;N/A&rdquo; in the reference column indicates missing annotations in the dataset, while &ldquo;N/A&rdquo; in the results indicates outputs not produced by the corresponding method.
           </figcaption>
         </figure>
       </section>
 
-      <section id="bibtex">
-        <h2>BibTeX</h2>
+      <section id="ablation" class="reveal">
+        <header class="proj-section-head">
+          <span class="proj-eyebrow">05</span>
+          <h2>Ablation Study</h2>
+        </header>
+        <p>
+          Full AEGIR further achieves the best held-out view re-rendering, albedo, and emitter recovery using only 12.8 primitives on average.
+          Learning &rho; improves held-out view re-rendering by 1.10 dB and albedo by 0.18 dB PSNR over fixed &rho;=1, while also improving emitter recovery and compactness.
+          These results show that the overall decomposition gains come from the complete formulation.
+        </p>
+        <figure class="paper-figure proj-ablation-figure">
+          <div class="proj-ablation" data-ablation-viewer data-active="full" data-variant-point="Point|252.1" data-variant-iso-area="Isotropic area|53.4" data-variant-disk="Diffuse 2DGS disk|1165.9" data-variant-ani-area="Anisotropic Gaussian|14.3" data-variant-full="Full AEGIR|12.8">
+                    <div class="proj-ablation-scene">
+                      <figure class="proj-ablation-ref">
+                        <img src="../../assets/images/projects/aegir/emitter-ablation/bathroom-gt.jpg" alt="Bathroom: reference" loading="lazy" />
+                        <figcaption>Bathroom &middot; Reference</figcaption>
+                      </figure>
+                      <figure class="proj-ablation-variant">
+                        <div class="proj-ablation-stack">
+                          <img data-variant="point" src="../../assets/images/projects/aegir/emitter-ablation/bathroom-point.jpg" alt="Bathroom: Point emitters" loading="lazy" />
+                          <img data-variant="iso-area" src="../../assets/images/projects/aegir/emitter-ablation/bathroom-iso-area.jpg" alt="Bathroom: Isotropic area emitters" loading="lazy" />
+                          <img data-variant="disk" src="../../assets/images/projects/aegir/emitter-ablation/bathroom-disk.jpg" alt="Bathroom: Diffuse 2DGS disk emitters" loading="lazy" />
+                          <img data-variant="ani-area" src="../../assets/images/projects/aegir/emitter-ablation/bathroom-ani-area.jpg" alt="Bathroom: Anisotropic Gaussian emitters" loading="lazy" />
+                          <img data-variant="full" src="../../assets/images/projects/aegir/emitter-ablation/bathroom-full.jpg" alt="Bathroom: Full AEGIR emitters" loading="lazy" />
+                        </div>
+                        <figcaption>Bathroom &middot; <span data-variant-label>Full AEGIR</span></figcaption>
+                      </figure>
+                    </div>
+                    <div class="proj-ablation-scene">
+                      <figure class="proj-ablation-ref">
+                        <img src="../../assets/images/projects/aegir/emitter-ablation/bedroom-gt.jpg" alt="Bedroom: reference" loading="lazy" />
+                        <figcaption>Bedroom &middot; Reference</figcaption>
+                      </figure>
+                      <figure class="proj-ablation-variant">
+                        <div class="proj-ablation-stack">
+                          <img data-variant="point" src="../../assets/images/projects/aegir/emitter-ablation/bedroom-point.jpg" alt="Bedroom: Point emitters" loading="lazy" />
+                          <img data-variant="iso-area" src="../../assets/images/projects/aegir/emitter-ablation/bedroom-iso-area.jpg" alt="Bedroom: Isotropic area emitters" loading="lazy" />
+                          <img data-variant="disk" src="../../assets/images/projects/aegir/emitter-ablation/bedroom-disk.jpg" alt="Bedroom: Diffuse 2DGS disk emitters" loading="lazy" />
+                          <img data-variant="ani-area" src="../../assets/images/projects/aegir/emitter-ablation/bedroom-ani-area.jpg" alt="Bedroom: Anisotropic Gaussian emitters" loading="lazy" />
+                          <img data-variant="full" src="../../assets/images/projects/aegir/emitter-ablation/bedroom-full.jpg" alt="Bedroom: Full AEGIR emitters" loading="lazy" />
+                        </div>
+                        <figcaption>Bedroom &middot; <span data-variant-label>Full AEGIR</span></figcaption>
+                      </figure>
+                    </div>
+                    <div class="proj-ablation-scene">
+                      <figure class="proj-ablation-ref">
+                        <img src="../../assets/images/projects/aegir/emitter-ablation/kitchen-gt.jpg" alt="Kitchen: reference" loading="lazy" />
+                        <figcaption>Kitchen &middot; Reference</figcaption>
+                      </figure>
+                      <figure class="proj-ablation-variant">
+                        <div class="proj-ablation-stack">
+                          <img data-variant="point" src="../../assets/images/projects/aegir/emitter-ablation/kitchen-point.jpg" alt="Kitchen: Point emitters" loading="lazy" />
+                          <img data-variant="iso-area" src="../../assets/images/projects/aegir/emitter-ablation/kitchen-iso-area.jpg" alt="Kitchen: Isotropic area emitters" loading="lazy" />
+                          <img data-variant="disk" src="../../assets/images/projects/aegir/emitter-ablation/kitchen-disk.jpg" alt="Kitchen: Diffuse 2DGS disk emitters" loading="lazy" />
+                          <img data-variant="ani-area" src="../../assets/images/projects/aegir/emitter-ablation/kitchen-ani-area.jpg" alt="Kitchen: Anisotropic Gaussian emitters" loading="lazy" />
+                          <img data-variant="full" src="../../assets/images/projects/aegir/emitter-ablation/kitchen-full.jpg" alt="Kitchen: Full AEGIR emitters" loading="lazy" />
+                        </div>
+                        <figcaption>Kitchen &middot; <span data-variant-label>Full AEGIR</span></figcaption>
+                      </figure>
+                    </div>
+                    <div class="proj-ablation-scene">
+                      <figure class="proj-ablation-ref">
+                        <img src="../../assets/images/projects/aegir/emitter-ablation/livingroom-gt.jpg" alt="Livingroom: reference" loading="lazy" />
+                        <figcaption>Livingroom &middot; Reference</figcaption>
+                      </figure>
+                      <figure class="proj-ablation-variant">
+                        <div class="proj-ablation-stack">
+                          <img data-variant="point" src="../../assets/images/projects/aegir/emitter-ablation/livingroom-point.jpg" alt="Livingroom: Point emitters" loading="lazy" />
+                          <img data-variant="iso-area" src="../../assets/images/projects/aegir/emitter-ablation/livingroom-iso-area.jpg" alt="Livingroom: Isotropic area emitters" loading="lazy" />
+                          <img data-variant="disk" src="../../assets/images/projects/aegir/emitter-ablation/livingroom-disk.jpg" alt="Livingroom: Diffuse 2DGS disk emitters" loading="lazy" />
+                          <img data-variant="ani-area" src="../../assets/images/projects/aegir/emitter-ablation/livingroom-ani-area.jpg" alt="Livingroom: Anisotropic Gaussian emitters" loading="lazy" />
+                          <img data-variant="full" src="../../assets/images/projects/aegir/emitter-ablation/livingroom-full.jpg" alt="Livingroom: Full AEGIR emitters" loading="lazy" />
+                        </div>
+                        <figcaption>Livingroom &middot; <span data-variant-label>Full AEGIR</span></figcaption>
+                      </figure>
+                    </div>
+                  </div>
+          <figcaption>
+            <strong>Emitter primitive ablation on four FIPT-Synthetic scenes.</strong>
+          </figcaption>
+        </figure>
+        <div class="proj-table-card">
+          <p class="proj-table-caption"><strong>Quantitative results of emitter primitive ablation.</strong> P/S/L denotes PSNR/SSIM/LPIPS. Position and Size errors are measured in normalized scene coordinates, and Flux denotes relative emitted power error. Best results in each column are shown in bold.</p>
+          <div class="proj-table-scroll">
+            <table class="proj-table">
+              <thead>
+                <tr><th scope="col">Emitter</th><th scope="col">Held-out view<br />re-rendering<br />P/S/L&thinsp;&uarr;/&uarr;/&darr;</th><th scope="col">Albedo P/S/L<br />&uarr;/&uarr;/&darr;</th><th scope="col">Position&thinsp;&darr;</th><th scope="col">Size&thinsp;&darr;</th><th scope="col">Flux&thinsp;&darr;</th><th scope="col">Aligned<br />Flux&thinsp;&darr;</th><th scope="col">Avg. count</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Point</th><td>20.63/0.77/0.36</td><td>16.55/0.75/0.28</td><td>0.186</td><td>0.407</td><td>0.691</td><td>0.361</td><td>252.1</td></tr>
+                <tr><th scope="row">Isotropic area</th><td>20.89/0.77/0.35</td><td>16.98/0.78/0.27</td><td>0.178</td><td>0.191</td><td>0.783</td><td>0.412</td><td>53.4</td></tr>
+                <tr><th scope="row">Isotropic area, learned profile</th><td>20.91/0.77/0.32</td><td>16.99/0.78/0.27</td><td>0.170</td><td>0.187</td><td>0.761</td><td>0.401</td><td>53.6</td></tr>
+                <tr><th scope="row">Diffuse 2DGS disk</th><td>20.01/0.73/0.33</td><td>14.97/0.71/0.38</td><td>0.108</td><td>0.173</td><td>0.792</td><td>0.445</td><td>1165.9</td></tr>
+                <tr><th scope="row">Anisotropic, direction-independent</th><td>20.94/0.79/0.29</td><td>16.65/0.76/0.29</td><td>0.129</td><td>0.102</td><td>0.661</td><td>0.332</td><td>19.1</td></tr>
+                <tr><th scope="row">Anisotropic Gaussian (&rho;=1)</th><td>21.43/0.80/0.28</td><td>17.15/0.79/0.22</td><td>0.106</td><td>0.072</td><td>0.650</td><td>0.321</td><td>14.3</td></tr>
+                <tr class="is-ours"><th scope="row"><strong>Full AEGIR (learned &rho;)</strong></th><td class="is-best">22.53/0.86/0.19</td><td class="is-best">17.33/0.80/0.21</td><td class="is-best">0.086</td><td class="is-best">0.065</td><td class="is-best">0.464</td><td class="is-best">0.182</td><td class="is-best">12.8</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="applications" class="reveal proj-band">
+        <header class="proj-section-head">
+          <span class="proj-eyebrow">06</span>
+          <h2>Relighting and Object Insertion</h2>
+        </header>
+        <p>
+          Controlled relighting evaluates recovered scenes under replacement illumination.
+          Against ground-truth Mitsuba renders under the same moving light, AEGIR reaches 21.93/0.84/0.20 PSNR/SSIM/LPIPS, ahead of EAG-PT (21.54/0.83/0.23) and IRIS (20.12/0.80/0.23).
+        </p>
+        <div class="proj-panels" data-scene-tabs aria-label="Relighting and object insertion results">
+          <div class="proj-panel" data-scene="Controlled novel source relighting">
+            <div class="proj-split">
+              <div>
+                <p>
+                  Camera, sphere trajectory, exposure, frame indices, renderer, and sample budget are identical across methods.
+                  This tests the recovered scene under a novel source.
+                </p>
+              </div>
+              <div class="proj-table-card is-compact">
+          <p class="proj-table-caption"><strong>Controlled novel source relighting.</strong> Aggregate PSNR/SSIM/LPIPS after replacing the recovered illumination with the same moving emissive sphere for every method. Best per column is bold.</p>
+          <div class="proj-table-scroll">
+            <table class="proj-table">
+              <thead>
+                <tr><th scope="col">Method</th><th scope="col">Aggregate PSNR/SSIM/LPIPS</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">IRIS</th><td>20.12/0.80/0.23</td></tr>
+                <tr><th scope="row">GS-ID</th><td>18.98/0.78/0.26</td></tr>
+                <tr><th scope="row">IRGS</th><td>11.31/0.66/0.36</td></tr>
+                <tr><th scope="row">NeILF++</th><td>13.01/0.68/0.35</td></tr>
+                <tr><th scope="row">EAG-PT</th><td>21.54/0.83/0.23</td></tr>
+                <tr><th scope="row">SGS-Intrinsic</th><td>13.04/0.66/0.37</td></tr>
+                <tr class="is-ours"><th scope="row"><strong>AEGIR (Ours)</strong></th><td class="is-best">21.93/0.84/0.20</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+            </div>
+          </div>
+          <div class="proj-panel" data-scene="Moving colored light relighting">
+            <figure class="paper-figure proj-frames-figure">
+              <div data-scene-tabs aria-label="Relighting scenes">
+                          <div class="proj-frame-grid" data-scene="Bedroom">
+                              <figure><img src="../../assets/images/projects/aegir/light-ball/bedroom_f0003.jpg" alt="Bedroom lit by a moving colored sphere, frame 3" loading="lazy" /><figcaption>Frame 3</figcaption></figure>
+                              <figure><img src="../../assets/images/projects/aegir/light-ball/bedroom_f0016.jpg" alt="Bedroom lit by a moving colored sphere, frame 16" loading="lazy" /><figcaption>Frame 16</figcaption></figure>
+                              <figure><img src="../../assets/images/projects/aegir/light-ball/bedroom_f0029.jpg" alt="Bedroom lit by a moving colored sphere, frame 29" loading="lazy" /><figcaption>Frame 29</figcaption></figure>
+                              <figure><img src="../../assets/images/projects/aegir/light-ball/bedroom_f0042.jpg" alt="Bedroom lit by a moving colored sphere, frame 42" loading="lazy" /><figcaption>Frame 42</figcaption></figure>
+                              <figure><img src="../../assets/images/projects/aegir/light-ball/bedroom_f0055.jpg" alt="Bedroom lit by a moving colored sphere, frame 55" loading="lazy" /><figcaption>Frame 55</figcaption></figure>
+                              <figure><img src="../../assets/images/projects/aegir/light-ball/bedroom_f0068.jpg" alt="Bedroom lit by a moving colored sphere, frame 68" loading="lazy" /><figcaption>Frame 68</figcaption></figure>
+                          </div>
+                          <div class="proj-frame-grid" data-scene="Livingroom">
+                              <figure><img src="../../assets/images/projects/aegir/light-ball/livingroom_f0003.jpg" alt="Livingroom lit by a moving colored sphere, frame 3" loading="lazy" /><figcaption>Frame 3</figcaption></figure>
+                              <figure><img src="../../assets/images/projects/aegir/light-ball/livingroom_f0016.jpg" alt="Livingroom lit by a moving colored sphere, frame 16" loading="lazy" /><figcaption>Frame 16</figcaption></figure>
+                              <figure><img src="../../assets/images/projects/aegir/light-ball/livingroom_f0029.jpg" alt="Livingroom lit by a moving colored sphere, frame 29" loading="lazy" /><figcaption>Frame 29</figcaption></figure>
+                              <figure><img src="../../assets/images/projects/aegir/light-ball/livingroom_f0042.jpg" alt="Livingroom lit by a moving colored sphere, frame 42" loading="lazy" /><figcaption>Frame 42</figcaption></figure>
+                              <figure><img src="../../assets/images/projects/aegir/light-ball/livingroom_f0055.jpg" alt="Livingroom lit by a moving colored sphere, frame 55" loading="lazy" /><figcaption>Frame 55</figcaption></figure>
+                              <figure><img src="../../assets/images/projects/aegir/light-ball/livingroom_f0068.jpg" alt="Livingroom lit by a moving colored sphere, frame 68" loading="lazy" /><figcaption>Frame 68</figcaption></figure>
+                          </div>
+                          </div>
+              <figcaption>
+                <strong>Moving colored light relighting.</strong> Six evenly spaced frames from each sequence show a moving, color-changing sphere as the only light source after removing the reconstructed emitters.
+              </figcaption>
+            </figure>
+          </div>
+          <div class="proj-panel" data-scene="AEGIR relighting and object insertion">
+            <figure class="paper-figure proj-app-figure">
+              <div class="proj-app-grid">
+                <h4>Livingroom</h4>
+                <span>Original Render</span><span>Relighting</span><span>Object Insertion</span>
+                <img src="../../assets/images/projects/aegir/applications/livingroom-render.jpg" alt="Livingroom original render" loading="lazy" />
+                <img src="../../assets/images/projects/aegir/applications/livingroom-relight.jpg" alt="Livingroom relighting" loading="lazy" />
+                <img src="../../assets/images/projects/aegir/applications/livingroom-insertion.jpg" alt="Livingroom object insertion with enlarged inserted object" loading="lazy" />
+                <h4>Office3</h4>
+                <span>Original Render</span><span>Relighting</span><span>Object Insertion</span>
+                <img src="../../assets/images/projects/aegir/applications/office2-render.jpg" alt="Office3 original render" loading="lazy" />
+                <img src="../../assets/images/projects/aegir/applications/office2-relight.jpg" alt="Office3 relighting" loading="lazy" />
+                <img src="../../assets/images/projects/aegir/applications/office2-insertion.jpg" alt="Office3 object insertion with enlarged inserted object" loading="lazy" />
+              </div>
+              <figcaption>
+                <strong>AEGIR relighting and object insertion.</strong> Each scene shows the original render, qualitative emitter color editing, and virtual object insertion. Boxes and connectors locate the enlarged inserted objects.
+              </figcaption>
+            </figure>
+          </div>
+          <div class="proj-panel" data-scene="Interactive demos">
+            <figure class="paper-figure gallery-figure video-figure">
+                        <div class="demo-video-grid">
+                          <figure>
+                            <video controls autoplay muted loop playsinline preload="metadata" aria-label="AEGIR bedroom white-light relighting demo">
+                              <source src="../../assets/images/projects/aegir/demos/bedroom-white.mp4" type="video/mp4" />
+                              Your browser does not support the video tag.
+                            </video>
+                            <figcaption>FIPT bedroom white area light</figcaption>
+                          </figure>
+                          <figure>
+                            <video controls autoplay muted loop playsinline preload="metadata" aria-label="AEGIR bedroom yellow-light relighting demo">
+                              <source src="../../assets/images/projects/aegir/demos/bedroom-yellow.mp4" type="video/mp4" />
+                              Your browser does not support the video tag.
+                            </video>
+                            <figcaption>FIPT bedroom yellow area light</figcaption>
+                          </figure>
+                          <figure>
+                            <video controls autoplay muted loop playsinline preload="metadata" aria-label="AEGIR kitchen white-light relighting demo">
+                              <source src="../../assets/images/projects/aegir/demos/kitchen-white.mp4" type="video/mp4" />
+                              Your browser does not support the video tag.
+                            </video>
+                            <figcaption>FIPT kitchen white area light</figcaption>
+                          </figure>
+                          <figure>
+                            <video controls autoplay muted loop playsinline preload="metadata" aria-label="AEGIR purple-light relighting demo">
+                              <source src="../../assets/images/projects/aegir/demos/ai_001_004-purple.mp4" type="video/mp4" />
+                              Your browser does not support the video tag.
+                            </video>
+                            <figcaption>Hypersim ai_001_004 purple area light</figcaption>
+                          </figure>
+                        </div>
+                      </figure>
+          </div>
+        </div>
+      </section>
+
+      <section id="bibtex" class="reveal">
+        <header class="proj-section-head">
+          <span class="proj-eyebrow">07</span>
+          <h2>BibTeX</h2>
+        </header>
         <div class="bibtex-card">
-          <button class="copy-bibtex" type="button"><i class="far fa-copy" aria-hidden="true"></i> Copy</button>
-          <pre><code>@misc{sabae2026aegirmodelingareaemitters,
+                  <button class="copy-bibtex" type="button"><i class="far fa-copy" aria-hidden="true"></i> Copy</button>
+                  <pre><code>@misc{sabae2026aegirmodelingareaemitters,
       title={AEGIR: Modeling Area Emitters for Indoor Inverse Rendering using Gaussian Splatting}, 
       author={Mohamed Shawky Sabae and Philipp Langsteiner and Jan-Niklas Dihlmann and Hendrik Lensch},
       year={2026},
@@ -668,16 +1097,19 @@
       primaryClass={cs.CV},
       url={https://arxiv.org/abs/2606.28635}, 
 }</code></pre>
-        </div>
-      </section>
-
-      <section id="acknowledgments">
-        <h2>Acknowledgments</h2>
+                </div>
+        <h3 class="proj-subhead">Acknowledgments</h3>
         <p>
           The authors thank the International Max Planck Research School for Intelligent Systems (IMPRS-IS) for supporting Mohamed Shawky Sabae, Philipp Langsteiner, and Jan-Niklas Dihlmann.
         </p>
       </section>
     </main>
+    <footer class="site-footer">
+      <div class="site-shell">
+        &copy; 2026 Mohamed Shawky Sabae
+      </div>
+    </footer>
     <script src="../../assets/js/project-pages.js?v=20260616-aegir-assets" defer></script>
+    <script src="../../assets/js/project.js?v=20261127" defer></script>
   </body>
 </html>
