@@ -537,6 +537,19 @@
 .bibtex-card.is-empty { padding: 16px 18px; background: #f8f9fa; }
 .proj-page .paper-shell .bibtex-card.is-empty .coming-soon { margin: 0; color: var(--muted); font-size: 0.86rem; font-style: italic; }
 
+/* Institution logos under the acknowledgments. */
+.proj-logos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 56px;
+  margin: 20px 0 4px;
+}
+.proj-logos a { display: block; border: 0; opacity: 0.9; transition: opacity 0.2s ease; }
+.proj-logos a:hover { opacity: 1; }
+.proj-logos img { display: block; width: auto; height: 62px; }
+.proj-logos a + a img { height: 50px; }
+
 /* ---------- Small screens ---------- */
 
 @media (max-width: 860px) {
@@ -550,6 +563,8 @@
   .proj-split { grid-template-columns: minmax(0, 1fr); }
   .proj-ablation { grid-template-columns: minmax(0, 1fr); }
   .method-cards.is-two { grid-template-columns: minmax(0, 1fr); }
+  .proj-logos img { height: 50px; }
+  .proj-logos a + a img { height: 40px; }
 }
 @media (max-width: 560px) {
   .proj-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
